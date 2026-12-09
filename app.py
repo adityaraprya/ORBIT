@@ -1,0 +1,88 @@
+from __future__ import annotations
+
+import streamlit as st
+
+from orbit.ingestion.loader import load_event_log
+from orbit.analytics.summary import build_summary, activity_counts, transition_counts
+
+st.set_page_config(page_title="ORBIT | Operations Intelligence", page_icon="🛰️", layout="wide")
+
+st.markdown("""
+<style>
+.block-container {padding-top: 2rem; padding-bottom: 3rem; max-width: 1440px;}
+.hero {padding: 1.5rem 1.7rem; border: 1px solid rgba(128,128,128,.25); border-radius: 16px;
+       background: linear-gradient(115deg, rgba(37,99,235,.13), rgba(14,165,233,.04));}
+.eyebrow {text-transform: uppercase; letter-spacing: .16em; font-size: .72rem; font-weight: 700; opacity: .7;}
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown('<div class="hero"><div class="eyebrow">Operational Resilience · Process Intelligence</div><h1>ORBIT</h1><p>Understand where incidents wait, how work moves, and which process patterns deserve attention.</p></div>', unsafe_allow_html=True)
+st.caption("Research-led prototype · BPI Challenge 2013 incident log · No preloaded or fabricated operational data")
+
+with st.sidebar:
+    st.header("Data workspace")
+    uploaded = st.file_uploader("Upload an event log", type=["csv", "xes", "gz"])
+    st.caption("CSV: select case, activity and timestamp fields after upload. XES: standard event-log attributes are detected where possible.")
+    st.divider()
+    st.markdown("**Expected minimum fields**")
+    st.markdown("- Case identifier\n- Activity name\n- Event timestamp")
+
+if uploaded is None:
+    st.info("Upload the official incident event log to begin. The repository intentionally ships without third-party dataset records.")
+    st.subheader("What this workspace will calculate")
+    cols = st.columns(3)
+    cols[0].metric("Case-level", "Duration & variants")
+    cols[1].metric("Event-level", "Activities & transitions")
+    cols[2].metric("Quality", "Missingness & chronology")
+    st.markdown("### Research guardrails")
+    st.markdown("- Event counts are not case counts.\n- Elapsed time is not active handling time.\n- Resource labels are not verified employee identities.\n- Predictive models will be added only after leakage checks.")
+    st.stop()
+
+try:
+    frame = load_event_log(uploaded)
+except Exception as exc:
+    st.error(f"Could not read this event log: {exc}")
+    st.stop()
+
+st.subheader("Map your event-log columns")
+columns = list(frame.columns)
+def guess(options: list[str], fallback: str) -> str:
+    lower = {str(c).lower(): c for c in columns}
+    for option in options:
+        if option in lower:
+            return lower[option]
+    return fallback if fallback in columns else columns[0]
+
+a, b, c = st.columns(3)
+case_col = a.selectbox("Case ID", columns, index=columns.index(guess(["case:concept:name", "case_id", "caseid", "case", "incident_id"], columns[0])))
+activity_col = b.selectbox("Activity", columns, index=columns.index(guess(["concept:name", "activity", "activity_name", "event"], columns[min(1, len(columns)-1)])))
+time_col = c.selectbox("Timestamp", columns, index=columns.index(guess(["time:timestamp", "timestamp", "event_time", "datetime", "created"], columns[min(2, len(columns)-1)])))
+
+summary = build_summary(frame, case_col, activity_col, time_col)
+st.divider()
+st.subheader("Event-log overview")
+m1, m2, m3, m4 = st.columns(4)
+m1.metric("Cases", f"{summary['cases']:,}")
+m2.metric("Events", f"{summary['events']:,}")
+m3.metric("Activities", f"{summary['activities']:,}")
+m4.metric("Cases with valid timestamps", f"{summary['cases_with_valid_timestamps']:,}")
+
+left, right = st.columns(2)
+with left:
+    st.markdown("#### Most frequent activities")
+    st.bar_chart(activity_counts(frame, activity_col).head(15).set_index("activity"))
+with right:
+    st.markdown("#### Most frequent directly-following transitions")
+    transitions = transition_counts(frame, case_col, activity_col, time_col).head(15)
+    if not transitions.empty:
+        transitions["transition"] = transitions["from_activity"].astype(str) + " → " + transitions["to_activity"].astype(str)
+        st.bar_chart(transitions.set_index("transition")["count"])
+    else:
+        st.write("No valid consecutive transitions could be calculated.")
+
+st.markdown("#### Validation notes")
+for note in summary["notes"]:
+    st.write(f"- {note}")
+st.download_button("Download validation summary (CSV)", summary["quality_frame"].to_csv(index=False), "orbit_validation_summary.csv", "text/csv")
+with st.expander("Preview uploaded records"):
+    st.dataframe(frame.head(100), use_container_width=True)
