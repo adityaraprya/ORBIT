@@ -4,7 +4,7 @@ import streamlit as st
 
 from orbit.ingestion.loader import load_event_log
 from orbit.analytics.summary import build_summary, activity_counts, transition_counts
-from orbit.analytics.process import case_metrics, process_variants, categorical_change_counts
+from orbit.analytics.process import case_metrics, process_variants, categorical_change_counts, lifecycle_transition_counts
 
 st.set_page_config(page_title="ORBIT | Operations Intelligence", page_icon="🛰️", layout="wide")
 
@@ -86,6 +86,18 @@ with tab_flow:
             st.bar_chart(transitions.set_index("transition")["count"])
         else:
             st.write("No valid consecutive transitions could be calculated.")
+    # Lifecycle/status is a separate XES attribute from the activity label.
+    lifecycle_col = "lifecycle:transition" if "lifecycle:transition" in frame.columns else None
+    if lifecycle_col:
+        st.markdown("#### Lifecycle/status transition patterns")
+        st.caption("Status-to-status transitions are calculated separately from activity-to-activity transitions.")
+        status_transitions = lifecycle_transition_counts(frame, case_col, lifecycle_col, time_col).head(12)
+        if not status_transitions.empty:
+            status_transitions["status_transition"] = status_transitions["from_status"].astype(str) + " → " + status_transitions["to_status"].astype(str)
+            st.bar_chart(status_transitions.set_index("status_transition")["count"])
+        else:
+            st.info("No valid consecutive lifecycle/status transitions were found.")
+
     st.markdown("#### Most common process variants")
     if not variants.empty:
         st.dataframe(variants, use_container_width=True, hide_index=True)
