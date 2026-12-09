@@ -28,6 +28,19 @@ The exact metrics and modelling targets will be finalized after validating the e
 
 Download the official archive from the challenge page. Place the original, unmodified files under `data/raw/`. Do not commit restricted or unnecessarily large source files to GitHub; follow the dataset's license and terms.
 
+## Features in this first release
+
+- CSV and XES/XES.GZ event-log upload
+- Interactive case, activity and timestamp column mapping
+- Case/event/activity counts
+- Activity frequency and directly-following transition summaries
+- Missing-field, timestamp-parse and exact-duplicate checks
+- Downloadable validation summary
+
+## Deployment
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Streamlit Community Cloud setup. A GitHub repository alone does not publish a hosted URL; deployment must be authorized from a Streamlit account.
+
 ## Architecture
 
 - **Ingestion & validation:** CSV/XES loading, schema inspection, timestamp and case checks.
