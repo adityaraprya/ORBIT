@@ -112,8 +112,28 @@ def fit_gap_risk_model(
     if work["product_group"].nunique() < 2 or work["impact_model"].nunique() < 2:
         raise ValueError("At least two product and impact groups are required after rare-impact exclusion")
 
+    product_reference = (
+        "Other products"
+        if "Other products" in set(work["product_group"])
+        else sorted(work["product_group"].astype(str).unique())[0]
+    )
+    impact_reference = (
+        "Low"
+        if "Low" in set(work["impact_model"])
+        else sorted(work["impact_model"].astype(str).unique())[0]
+    )
+    work["product_reference"] = product_reference
+    work["impact_reference"] = impact_reference
+    formula = (
+        "long_gap ~ C(product_group, Treatment(reference="
+        + repr(product_reference)
+        + ")) + C(impact_model, Treatment(reference="
+        + repr(impact_reference)
+        + "))"
+    )
+
     model = smf.glm(
-        "long_gap ~ C(product_group, Treatment(reference='Other products')) + C(impact_model, Treatment(reference='Low'))",
+        formula,
         data=work,
         family=sm.families.Binomial(),
     ).fit(cov_type="HC3")
