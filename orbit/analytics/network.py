@@ -13,7 +13,8 @@ def build_label_transition_network(
 ) -> dict:
     """Build a directed network of within-case categorical label changes.
 
-    Nodes are observed stringified labels. An edge A -> B means that two
+    Nodes are stringified labels participating in at least one retained edge.
+    An edge A -> B means that two
     consecutive, timestamp-ordered events in the same case have labels A
     and B, respectively, and A != B.
 
