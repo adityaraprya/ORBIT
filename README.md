@@ -37,6 +37,9 @@ Download the official archive from the challenge page. Place the original, unmod
 - Lifecycle/status transition analysis kept separate from activity transitions
 - Distinct case counts and adjacent-event timestamp-gap summaries for status pairs
 - Product/impact stratification of Resolved → Closed inter-event gaps
+- Case-level statistical validation using one median gap per incident
+- Kruskal–Wallis group comparisons with effect-size estimates
+- Exploratory adjusted logistic regression with HC3 robust standard errors
 - Last-recorded-status profiling with activity/status kept distinct
 - Case-level first-to-last event spans (elapsed time, not active handling time)
 - Ordered process-variant frequency analysis
@@ -92,7 +95,7 @@ orbit/
 
 ## Current status
 
-**Phase 3 bottleneck investigation implemented.** The supplied BPI 2013 incident log was validated (7,554 cases; 65,533 events), and the report is published at [docs/reports/PHASE_1_DATA_VALIDATION.md](docs/reports/PHASE_1_DATA_VALIDATION.md). Lifecycle/status transition analysis is documented in [docs/reports/PHASE_2_LIFECYCLE_ANALYSIS.md](docs/reports/PHASE_2_LIFECYCLE_ANALYSIS.md). The product/impact stratification and trace-ending investigation are documented in [docs/reports/PHASE_3_BOTTLENECK_INVESTIGATION.md](docs/reports/PHASE_3_BOTTLENECK_INVESTIGATION.md). Reusable code now calculates case elapsed spans, ordered process variants, categorical label-change proxies, status-pair gaps and last-recorded-status profiles. These are descriptive analyses, not evidence of active work time, verified team handoffs, causality, or ROI. Automated tests have been added; their GitHub Actions result still needs verification.
+**Phase 4 statistical validation implemented.** The supplied BPI 2013 incident log was validated (7,554 cases; 65,533 events), and the report is published at [docs/reports/PHASE_1_DATA_VALIDATION.md](docs/reports/PHASE_1_DATA_VALIDATION.md). Lifecycle/status transition analysis is documented in [docs/reports/PHASE_2_LIFECYCLE_ANALYSIS.md](docs/reports/PHASE_2_LIFECYCLE_ANALYSIS.md). The product/impact stratification and trace-ending investigation are documented in [docs/reports/PHASE_3_BOTTLENECK_INVESTIGATION.md](docs/reports/PHASE_3_BOTTLENECK_INVESTIGATION.md). Reusable code now calculates case elapsed spans, ordered process variants, categorical label-change proxies, status-pair gaps and last-recorded-status profiles. Phase 4 reduces repeated Resolved → Closed pairs to one median-gap observation per case, compares product and impact groups, and fits an exploratory adjusted logistic model. Findings and limitations are documented in [docs/reports/PHASE_4_STATISTICAL_VALIDATION.md](docs/reports/PHASE_4_STATISTICAL_VALIDATION.md). These analyses do not establish active work time, verified team handoffs, causality, current operational performance, or ROI. Automated tests are included; the latest GitHub Actions result must be checked before claiming a clean build.
 
 ## Planned phases
 
