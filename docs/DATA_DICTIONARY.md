@@ -61,3 +61,16 @@ The supplied archive contains 7,554 traces and 65,533 events. The field descript
 - `org:role` missing on 6,950 events
 
 See [Phase 1 Data Validation Report](reports/PHASE_1_DATA_VALIDATION.md) for the full acquisition and quality profile.
+
+
+## Network-analysis derivations
+
+When `org:group` or `org:resource` is selected for Phase 6, ORBIT creates a directed label-transition edge only for an adjacent within-case event pair whose two labels are present, differ, and have an unambiguous timestamp order. Events participating in same-case timestamp ties are excluded from the network transition count. Missing-label events are not removed before pairing, so a transition is not inferred across a missing value.
+
+- `event_count`: number of observed adjacent event pairs for a directed label transition.
+- `case_count`: distinct cases containing that transition.
+- `weighted_in_degree` / `weighted_out_degree`: sums of distinct-case edge counts.
+- `pagerank`: PageRank using distinct-case counts as edge weights.
+- `betweenness`: betweenness centrality using inverse distinct-case counts as edge distance.
+
+These are descriptive properties of a categorical label network. They do not establish verified human/team handoffs, workload, performance, responsibility, or causal influence. See [Phase 6 Network Analysis](reports/PHASE_6_NETWORK_ANALYSIS.md).
