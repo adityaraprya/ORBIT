@@ -73,7 +73,7 @@ m2.metric("Events", f"{summary['events']:,}")
 m3.metric("Activities", f"{summary['activities']:,}")
 m4.metric("Cases with valid timestamps", f"{summary['cases_with_valid_timestamps']:,}")
 
-tab_flow, tab_cases, tab_handoffs, tab_bottleneck, tab_quality = st.tabs(["Event flow", "Case performance", "Categorical changes", "Bottleneck investigation", "Statistical validation", "Data quality"])
+tab_flow, tab_cases, tab_handoffs, tab_bottleneck, tab_statistical, tab_quality = st.tabs(["Event flow", "Case performance", "Categorical changes", "Bottleneck investigation", "Statistical validation", "Data quality"])
 
 with tab_flow:
     left, right = st.columns(2)
