@@ -90,11 +90,12 @@ with tab_flow:
     lifecycle_col = "lifecycle:transition" if "lifecycle:transition" in frame.columns else None
     if lifecycle_col:
         st.markdown("#### Lifecycle/status transition patterns")
-        st.caption("Status-to-status transitions are calculated separately from activity-to-activity transitions.")
+        st.caption("Status-to-status transitions are separate from activity transitions. Inter-event gaps are timestamp differences, not verified waiting or handling time.")
         status_transitions = lifecycle_transition_counts(frame, case_col, lifecycle_col, time_col).head(12)
         if not status_transitions.empty:
             status_transitions["status_transition"] = status_transitions["from_status"].astype(str) + " → " + status_transitions["to_status"].astype(str)
             st.bar_chart(status_transitions.set_index("status_transition")["count"])
+            st.dataframe(status_transitions[["from_status", "to_status", "count", "cases", "median_interevent_hours", "p90_interevent_hours"]], use_container_width=True, hide_index=True)
         else:
             st.info("No valid consecutive lifecycle/status transitions were found.")
 
