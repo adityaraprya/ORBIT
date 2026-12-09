@@ -165,7 +165,7 @@ The source log is not committed to this repository. The dashboard requires the o
 4. Statistical investigation
 5. Leakage-aware predictive monitoring design and chronological evaluation
 6. Network and handoff analysis — implementation and empirical analysis complete
-7. Final dashboard validation, research synthesis and deployment
+7. Final dashboard validation and deployment — implementation complete; hosted smoke testing in progress
 
 ## Responsible interpretation
 
