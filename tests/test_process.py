@@ -62,3 +62,23 @@ def test_lifecycle_transitions_are_separate_from_activity_sequences():
     assert result.iloc[0]["from_status"] == "Awaiting Assignment"
     assert result.iloc[0]["to_status"] == "In Progress"
     assert result.iloc[0]["count"] == 1
+
+def test_lifecycle_transition_metrics_include_case_count_and_event_gap():
+    from orbit.analytics.process import lifecycle_transition_counts
+
+    frame = pd.DataFrame({
+        "case": ["A", "A", "B", "B"],
+        "status": ["Queued", "In Progress", "Queued", "In Progress"],
+        "timestamp": [
+            "2024-01-01T00:00:00Z",
+            "2024-01-01T02:00:00Z",
+            "2024-01-02T00:00:00Z",
+            "2024-01-02T04:00:00Z",
+        ],
+    })
+    result = lifecycle_transition_counts(frame, "case", "status", "timestamp")
+    row = result.iloc[0]
+    assert row["count"] == 2
+    assert row["cases"] == 2
+    assert row["median_interevent_hours"] == 3.0
+    assert row["p90_interevent_hours"] == 3.8
