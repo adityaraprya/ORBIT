@@ -44,7 +44,7 @@ No application secrets are required by the current code. No raw third-party even
 
 ## Release status and remaining checks
 
-The project is **deployment-prepared, not yet publicly deployed**. A live deployment still requires the repository owner to sign in to Streamlit Community Cloud, select `adityaraprya/ORBIT`, choose `app.py), and authorize deployment.
+The project is **deployment-prepared, not yet publicly deployed**. A live deployment still requires the repository owner to sign in to Streamlit Community Cloud, select `adityaraprya/ORBIT`, choose `app.py`, and authorize deployment.
 
 Before treating the hosted dashboard as production-ready, perform a browser-level smoke test after deployment with the official BPI incident log. Confirm that all tabs render, the XES upload completes, and the expected case/event totals are displayed. The current automated suite tests the analytics and ingestion components, but it does not replace that hosted-browser check.
 
