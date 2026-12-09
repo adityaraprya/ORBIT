@@ -106,3 +106,23 @@ def categorical_change_counts(
         .astype(int).rename("label_changes").reset_index()
         .rename(columns={case_col: "case_id"})
     )
+
+
+def lifecycle_transition_counts(
+    frame: pd.DataFrame,
+    case_col: str,
+    lifecycle_col: str,
+    time_col: str,
+) -> pd.DataFrame:
+    """Count directly-following lifecycle/status changes within each case."""
+    work = prepare_event_log(frame, case_col, lifecycle_col, time_col)
+    work["_next_status"] = work.groupby(case_col, sort=False)[lifecycle_col].shift(-1)
+    pairs = work.dropna(subset=[lifecycle_col, "_next_status"])
+    if pairs.empty:
+        return pd.DataFrame(columns=["from_status", "to_status", "count"])
+    return (
+        pairs.groupby([lifecycle_col, "_next_status"])
+        .size().reset_index(name="count")
+        .rename(columns={lifecycle_col: "from_status", "_next_status": "to_status"})
+        .sort_values("count", ascending=False).reset_index(drop=True)
+    )
