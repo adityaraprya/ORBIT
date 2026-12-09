@@ -143,7 +143,7 @@ ORBIT/
 
 ## Current status
 
-**Phase 6 network-analysis implementation completed.** ORBIT now builds directed networks from consecutive `org:group` or `org:resource` label changes, reports event and distinct-case edge counts, and calculates degree, PageRank and betweenness metrics. Ambiguous same-timestamp pairs and missing-label pairs are excluded rather than assigned an inferred order. The dashboard includes a Network analysis tab. The code and interpretation limits are documented in [Phase 6 Network Analysis](docs/reports/PHASE_6_NETWORK_ANALYSIS.md). Dataset-level edge and centrality findings are pending execution against the official event log; synthetic unit-test data are not presented as research findings.
+**Phase 6 network analysis completed, including empirical execution.** The uploaded official XES log yielded 9,454 adjacent `org:group` label changes across 3,820 cases and 2,463 distinct directed edges. The most frequent transition was `G96 → G97` across 251 cases. At the dashboard's default five-case threshold, the group network contains 332 edges and 218 labels. Centrality rankings are threshold-sensitive, and `org:group` / `org:resource` semantics are not independently verified; these are handoff proxies, not confirmed team transfers. The report includes the source-file SHA-256, full methodology, results, sensitivity analysis and limitations: [Phase 6 Network Analysis](docs/reports/PHASE_6_NETWORK_ANALYSIS.md).
 
 **Phase 5 predictive monitoring design implemented.** The predictive workflow uses first-event features only, excludes post-event and final-state fields, and evaluates a logistic model on a chronological holdout against a prior-probability baseline. Its target is observed first-to-last trace span, not verified resolution time; no model performance claim is made until run against the official log and trace-completeness assumptions are validated. See [Phase 5 Predictive Monitoring](docs/reports/PHASE_5_PREDICTIVE_MONITORING.md).
 
@@ -158,8 +158,8 @@ The source log is not committed to this repository. The dashboard requires the o
 3. Exploratory and process analysis
 4. Statistical investigation
 5. Leakage-aware predictive monitoring design and chronological evaluation
-6. Network and handoff analysis — implementation complete; empirical execution pending
-7. Final dashboard validation, empirical reporting and deployment
+6. Network and handoff analysis — implementation and empirical analysis complete
+7. Final dashboard validation, research synthesis and deployment
 
 ## Responsible interpretation
 
