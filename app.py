@@ -230,6 +230,16 @@ with tab_network:
                         edge_x.extend([x0, x1, None])
                         edge_y.extend([y0, y1, None])
                     figure = go.Figure()
+                    edge_arrows = []
+                    for source, target in graph.edges():
+                        x0, y0 = positions[source]
+                        x1, y1 = positions[target]
+                        edge_arrows.append(dict(
+                            x=x1, y=y1, ax=x0, ay=y0,
+                            xref="x", yref="y", axref="x", ayref="y",
+                            showarrow=True, arrowhead=3, arrowsize=1,
+                            arrowwidth=1,
+                        ))
                     figure.add_trace(go.Scatter(
                         x=edge_x, y=edge_y, mode="lines",
                         line=dict(width=1.2), hoverinfo="none",
@@ -259,6 +269,7 @@ with tab_network:
                     figure.update_layout(
                         height=620, margin=dict(l=20, r=20, t=20, b=20),
                         xaxis=dict(visible=False), yaxis=dict(visible=False),
+                        annotations=edge_arrows,
                     )
                     st.plotly_chart(figure, use_container_width=True)
                 st.markdown("**Network node metrics**")
