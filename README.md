@@ -3,8 +3,6 @@
 
 ORBIT is a research-led analytics platform for understanding incident-management operations through real-world process event data. The initial case study uses the **BPI Challenge 2013 — Incident Management** event log, originating from Volvo IT Belgium's VINST system.
 
-> **Evidence-first principle:** ORBIT reports only findings supported by the supplied event log. It does not fabricate records, infer employee identities, or claim financial ROI without cost and intervention evidence.
-
 ## Research objective
 
 Identify workflow patterns associated with incident delays, repeated handoffs, escalation, and process variation, then translate validated findings into operational improvement hypotheses.
