@@ -44,9 +44,7 @@ No application secrets are required by the current code. No raw third-party even
 
 ## Release status and remaining checks
 
-The project is **deployment-prepared, not yet publicly deployed**. A live deployment still requires the repository owner to sign in to Streamlit Community Cloud, select `adityaraprya/ORBIT`, choose `app.py`, and authorize deployment.
-
-Before treating the hosted dashboard as production-ready, perform a browser-level smoke test after deployment with the official BPI incident log. Confirm that all tabs render, the XES upload completes, and the expected case/event totals are displayed. The current automated suite tests the analytics and ingestion components, but it does not replace that hosted-browser check.
+The project has a **project-owner-supplied live Streamlit URL**: `https://adityaorbit.streamlit.app/`. Owner-provided screenshots confirm that the official `.xes.gz` upload works, the overview reports 7,554 cases and 65,533 events, the Event flow tab renders, and the Network analysis tab matches the Phase 6 results at minimum-edge thresholds 1 and 5. These checks are screenshot-based; they are not an independent automated browser test. The remaining tabs are listed in `docs/DEPLOYMENT.md`.
 
 ## Interpretation boundaries
 
@@ -61,4 +59,4 @@ The Phase 1–6 reports remain the evidence base for dataset-specific findings. 
 
 ## Conclusion
 
-Phase 7 hardens the event-log ingestion boundary, adds explicit XES/XES.GZ regression tests, and documents the deployment procedure and outstanding hosted smoke test. Public deployment remains an owner-authorized action.
+Phase 7 hardens the event-log ingestion boundary, adds explicit XES/XES.GZ regression tests, and documents deployment and screenshot-based hosted verification. The Event flow and Network analysis tabs have been checked by the project owner; the remaining dashboard tabs still require smoke testing.
