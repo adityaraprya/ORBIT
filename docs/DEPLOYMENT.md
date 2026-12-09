@@ -2,7 +2,7 @@
 
 ## Live application
 
-The project owner supplied this deployed URL: [https://adityaorbit.streamlit.app/](https://adityaorbit.streamlit.app/). The URL is recorded here as the deployment address; successful browser-level operation has not yet been independently verified.
+The project owner supplied this deployed URL: [https://adityaorbit.streamlit.app/](https://adityaorbit.streamlit.app/). Owner-provided screenshots verify dataset upload, the expected overview counts, and rendering of the Event flow and Network analysis tabs. This is screenshot-based verification, not an independent automated browser test.
 
 ## Deployment steps
 
