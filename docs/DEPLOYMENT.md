@@ -1,4 +1,8 @@
-# Deployment — Streamlit Community Cloud
+# Deployment and Live Verification — Streamlit Community Cloud
+
+## Live application
+
+The project owner supplied this deployed URL: [https://adityaorbit.streamlit.app/](https://adityaorbit.streamlit.app/). The URL is recorded here as the deployment address; successful browser-level operation has not yet been independently verified.
 
 ## Deployment steps
 
@@ -13,8 +17,8 @@
 
 The application does not bundle the third-party dataset. Do not commit credentials or restricted source data. The uploaded source file is processed in the application session; the repository contains code and aggregate research reports, not the raw event log.
 
-## Release status
+## Release status and smoke test
 
-The project is deployment-prepared but is not claimed to be publicly hosted. Deployment requires the repository owner to authorize the app from their Streamlit account. After deployment, complete the browser-level smoke test described above.
+A live application URL has been supplied by the project owner. The remaining release check is a browser-level smoke test. Open the URL, upload the official BPI incident `.xes.gz` file, confirm 7,554 cases and 65,533 events, and inspect all eight tabs for rendering errors. Record any exception messages and verify the predictive and statistical tabs complete without errors. Do not treat the app as verified solely because the URL resolves.
 
 See [Phase 7 — Final Validation and Deployment Readiness](reports/PHASE_7_FINAL_VALIDATION.md) for the validation scope and remaining checks.
