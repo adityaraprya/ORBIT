@@ -74,7 +74,7 @@ def build_early_case_dataset(
             "long_observed_span": bool(elapsed >= threshold_hours),
             "first_activity": str(first[activity_col]),
             "first_event_month": int(first_time.month),
-            "first_event_weekday": int(first_time.dayofweek),
+            "first_event_weekday": int(first_time.day_of_week),
             "first_event_hour": int(first_time.hour),
         }
         if "lifecycle:transition" in extras:
