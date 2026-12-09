@@ -46,6 +46,8 @@ Download the official archive from the challenge page. Place the original, unmod
 - Case-level first-to-last event spans (elapsed time, not active handling time)
 - Ordered process-variant frequency analysis
 - Categorical resource/group label-change proxies with interpretation guardrails
+- Directed group/resource transition networks with case-weighted edges, PageRank and betweenness metrics
+- Timestamp-tie exclusion and missing-label safeguards for network transitions
 - Missing-field, timestamp-parse and exact-duplicate checks
 - Downloadable validation summary
 
@@ -138,7 +140,13 @@ ORBIT/
 
 ## Current status
 
-**Phase 5 predictive monitoring design implemented.** The predictive workflow uses first-event features only, excludes post-event and final-state fields, and evaluates a logistic baseline on a chronological holdout against a prior-probability baseline. Its target is observed first-to-last trace span, not verified resolution time; no model performance claim is made until run against the official log and the trace-completeness assumptions are validated. See [Phase 5 Predictive Monitoring](docs/reports/PHASE_5_PREDICTIVE_MONITORING.md). **Phase 4 statistical validation implemented.** The supplied BPI 2013 incident log was validated (7,554 cases; 65,533 events), and the report is published at [docs/reports/PHASE_1_DATA_VALIDATION.md](docs/reports/PHASE_1_DATA_VALIDATION.md). Lifecycle/status transition analysis is documented in [docs/reports/PHASE_2_LIFECYCLE_ANALYSIS.md](docs/reports/PHASE_2_LIFECYCLE_ANALYSIS.md). The product/impact stratification and trace-ending investigation are documented in [docs/reports/PHASE_3_BOTTLENECK_INVESTIGATION.md](docs/reports/PHASE_3_BOTTLENECK_INVESTIGATION.md). Reusable code now calculates case elapsed spans, ordered process variants, categorical label-change proxies, status-pair gaps and last-recorded-status profiles. Phase 4 reduces repeated Resolved → Closed pairs to one median-gap observation per case, compares product and impact groups, and fits an exploratory adjusted logistic model. Findings and limitations are documented in [docs/reports/PHASE_4_STATISTICAL_VALIDATION.md](docs/reports/PHASE_4_STATISTICAL_VALIDATION.md). These analyses do not establish active work time, verified team handoffs, causality, current operational performance, or ROI. Automated tests are included; the latest GitHub Actions result must be checked before claiming a clean build.
+**Phase 6 network-analysis implementation completed.** ORBIT now builds directed networks from consecutive `org:group` or `org:resource` label changes, reports event and distinct-case edge counts, and calculates degree, PageRank and betweenness metrics. Ambiguous same-timestamp pairs and missing-label pairs are excluded rather than assigned an inferred order. The dashboard includes a Network analysis tab. The code and interpretation limits are documented in [Phase 6 Network Analysis](docs/reports/PHASE_6_NETWORK_ANALYSIS.md). Dataset-level edge and centrality findings are pending execution against the official event log; synthetic unit-test data are not presented as research findings.
+
+**Phase 5 predictive monitoring design implemented.** The predictive workflow uses first-event features only, excludes post-event and final-state fields, and evaluates a logistic model on a chronological holdout against a prior-probability baseline. Its target is observed first-to-last trace span, not verified resolution time; no model performance claim is made until run against the official log and trace-completeness assumptions are validated. See [Phase 5 Predictive Monitoring](docs/reports/PHASE_5_PREDICTIVE_MONITORING.md).
+
+**Phase 4 statistical validation implemented.** The supplied BPI 2013 incident log was validated (7,554 cases; 65,533 events), and the report is published at [Phase 1 Data Validation](docs/reports/PHASE_1_DATA_VALIDATION.md). Lifecycle/status transition analysis is documented in [Phase 2 Lifecycle Analysis](docs/reports/PHASE_2_LIFECYCLE_ANALYSIS.md). Product/impact stratification and trace-ending investigation are documented in [Phase 3 Bottleneck Investigation](docs/reports/PHASE_3_BOTTLENECK_INVESTIGATION.md). Case-level statistical comparisons and exploratory adjusted logistic modelling are documented in [Phase 4 Statistical Validation](docs/reports/PHASE_4_STATISTICAL_VALIDATION.md).
+
+The source log is not committed to this repository. The dashboard requires the official event log to be uploaded for dataset-level results. These analyses do not establish active work time, verified team/person handoffs, causality, current operational performance, or ROI. Automated tests are included; check the latest GitHub Actions run before claiming a clean build.
 
 ## Planned phases
 
@@ -147,8 +155,8 @@ ORBIT/
 3. Exploratory and process analysis
 4. Statistical investigation
 5. Leakage-aware predictive monitoring design and chronological evaluation
-6. Network and handoff analysis
-7. Dashboard, testing and research report
+6. Network and handoff analysis — implementation complete; empirical execution pending
+7. Final dashboard validation, empirical reporting and deployment
 
 ## Responsible interpretation
 
