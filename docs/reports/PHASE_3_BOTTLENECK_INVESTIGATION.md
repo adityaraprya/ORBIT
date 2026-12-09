@@ -82,7 +82,7 @@ The difference is material: for example, PROD424 has a median gap of 14.53 hours
 | Median event count in these cases | 3 |
 | Cases with exactly three events | 1,749 (92.9%) |
 
-The last recorded In Call events range from 30 April 2012 to 15 May 2012. Of these cases, 1,831 (97.3%) have their last event dated 1–4 May 2012. The full dataset contains events through 23 May 2012, so this cluster is not simply the final timestamp of the entire export.
+The original timestamp dates for the last recorded In Call events range from 1 May 2012 to 15 May 2012. Of these cases, 1,828 (97.1%) have their last event dated 1–4 May 2012. The full dataset contains events through 23 May 2012, so this cluster is not simply the final timestamp of the entire export.
 
 ### Interpretation
 
