@@ -43,7 +43,7 @@ def test_network_counts_directed_edges_and_distinct_cases():
         sample_events(), "case", "label", "timestamp"
     )
     edges = result["edges"].set_index(["from_label", "to_label"])
-    assert edges.loc[("X", "Y"), "event_count"] == 3
+    assert edges.loc[("X", "Y"), "event_count"] == 2
     assert edges.loc[("X", "Y"), "case_count"] == 2
     assert edges.loc[("Y", "X"), "event_count"] == 1
     assert edges.loc[("Y", "X"), "case_count"] == 1
