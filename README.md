@@ -51,9 +51,11 @@ Download the official archive from the challenge page. Place the original, unmod
 - Missing-field, timestamp-parse and exact-duplicate checks
 - Downloadable validation summary
 
-## Deployment
+## Live dashboard
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Streamlit Community Cloud setup. A GitHub repository alone does not publish a hosted URL; deployment must be authorized from a Streamlit account.
+**Deployed application:** [https://adityaorbit.streamlit.app/](https://adityaorbit.streamlit.app/) (deployment URL supplied by the project owner). The hosted-browser smoke test is still pending; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the verification checklist.
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for deployment and verification details.
 
 ## Architecture
 
@@ -145,7 +147,7 @@ ORBIT/
 
 ## Current status
 
-**Phase 7 implementation and deployment preparation completed. GitHub Actions run #67 passed all 26 tests, including the new plain-XES, gzip-XES, and CSV ingestion regression tests. A live Streamlit deployment and hosted-browser smoke test still require owner authorization.** XES/XES.GZ ingestion now explicitly returns a pandas DataFrame, gzip decompression is handled by ORBIT, and dedicated loader regression tests cover XES, compressed XES, CSV, and upload cursor preservation. Deployment instructions are documented; a live Streamlit deployment and hosted-browser smoke test still require owner authorization. See [Phase 7 Final Validation](docs/reports/PHASE_7_FINAL_VALIDATION.md).
+**Phase 7 implementation and deployment preparation completed. GitHub Actions run #67 passed all 26 tests, including the new plain-XES, gzip-XES, and CSV ingestion regression tests. The project owner has supplied the live dashboard URL; hosted-browser smoke testing remains pending.** XES/XES.GZ ingestion now explicitly returns a pandas DataFrame, gzip decompression is handled by ORBIT, and dedicated loader regression tests cover XES, compressed XES, CSV, and upload cursor preservation. Deployment instructions are documented; a live Streamlit deployment and hosted-browser smoke test still require owner authorization. See [Phase 7 Final Validation](docs/reports/PHASE_7_FINAL_VALIDATION.md).
 
 **Phase 6 network analysis completed, including empirical execution.** The uploaded official XES log yielded 9,454 adjacent `org:group` label changes across 3,820 cases and 2,463 distinct directed edges. The most frequent transition was `G96 → G97` across 251 cases. At the dashboard's default five-case threshold, the group network contains 332 edges and 218 labels. Centrality rankings are threshold-sensitive, and `org:group` / `org:resource` semantics are not independently verified; these are handoff proxies, not confirmed team transfers. The report includes the source-file SHA-256, full methodology, results, sensitivity analysis and limitations: [Phase 6 Network Analysis](docs/reports/PHASE_6_NETWORK_ANALYSIS.md).
 
