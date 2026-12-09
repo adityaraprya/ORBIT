@@ -221,8 +221,10 @@ with tab_statistical:
                 try:
                     model, odds_table, fitted_data = fit_gap_risk_model(case_data)
                     st.write(f"Model observations: {int(model.nobs):,} · HC3 robust standard errors · outcome: case median gap ≥ 144 hours")
+                    product_reference = fitted_data["product_reference"].iloc[0]
+                    impact_reference = fitted_data["impact_reference"].iloc[0]
                     st.dataframe(odds_table, use_container_width=True, hide_index=True)
-                    st.caption("Odds ratios compare each category with the reference category (Other products / Low impact). Rare impact groups are pooled. Product categories were selected exploratorily; confounding and post-selection remain.")
+                    st.caption(f"Reference categories: {product_reference} products / {impact_reference} impact. Impact groups below the minimum sample size are excluded. Product categories were selected exploratorily; confounding and post-selection remain.")
                 except Exception as model_error:
                     st.warning(f"Model not fitted: {model_error}")
             except Exception as analysis_error:
