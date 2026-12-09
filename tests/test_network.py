@@ -72,6 +72,7 @@ def test_minimum_case_threshold_filters_graph_not_raw_edge_table():
     )
     assert len(result["edges"]) == 2
     assert result["graph"].has_edge("X", "Y")
+    assert set(result["graph"].nodes) == {"X", "Y"}
     assert not result["graph"].has_edge("Y", "X")
     assert result["diagnostics"]["edges_retained"] == 1
 
@@ -85,6 +86,7 @@ def test_network_handles_no_observed_changes():
     result = build_label_transition_network(frame, "case", "label", "timestamp")
     assert result["edges"].empty
     assert result["graph"].number_of_edges() == 0
+    assert result["graph"].number_of_nodes() == 0
     assert result["diagnostics"]["unchanged_label_pairs"] == 1
 
 
