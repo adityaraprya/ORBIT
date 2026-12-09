@@ -84,16 +84,57 @@ For CSV input, the audit currently expects configurable case, activity, and time
 ## Repository layout
 
 ```text
-orbit/
-├── app.py
+ORBIT/
+├── app.py                         # Streamlit dashboard entry point
 ├── orbit/
 │   ├── ingestion/
+│   │   ├── loader.py              # CSV and XES event-log loading
+│   │   └── audit.py               # Command-line data-quality audit
 │   └── analytics/
+│       ├── summary.py             # Dataset summary and quality metrics
+│       ├── process.py              # Case, variant and lifecycle analysis
+│       ├── statistics.py           # Case-level statistical validation
+│       └── predictive.py           # Leakage-aware early-risk modelling
+├── data/
+│   ├── raw/                        # Original source files (not committed)
+│   ├── interim/                    # Intermediate processing outputs
+│   ├── processed/                  # Analysis-ready datasets
+│   └── quality_reports/            # Generated validation reports
 ├── docs/
+│   ├── data_dictionary/
+│   │   └── BPI_2013_INCIDENTS.md
+│   ├── reports/
+│   │   ├── PHASE_1_DATA_VALIDATION.md
+│   │   ├── PHASE_2_LIFECYCLE_ANALYSIS.md
+│   │   ├── PHASE_3_BOTTLENECK_INVESTIGATION.md
+│   │   ├── PHASE_4_STATISTICAL_VALIDATION.md
+│   │   └── PHASE_5_PREDICTIVE_MONITORING.md
+│   ├── DATA_DICTIONARY.md
+│   ├── PROJECT_CHARTER.md
+│   └── DEPLOYMENT.md
 ├── tests/
-├── .streamlit/
-└── .github/workflows/
+│   ├── test_summary.py
+│   ├── test_process.py
+│   ├── test_statistics.py
+│   └── test_predictive.py
+├── .github/workflows/ci.yml        # Automated test workflow
+├── .streamlit/config.toml          # Streamlit theme and server config
+├── .devcontainer/devcontainer.json # Development-container settings
+├── requirements.txt                # Python dependencies
+├── runtime.txt                     # Deployment Python runtime
+├── pytest.ini                      # Pytest configuration
+├── .gitignore
+└── LICENSE
 ```
+
+**Directory guide**
+
+- `orbit/ingestion/` handles source loading and initial data-quality checks.
+- `orbit/analytics/` contains reusable process, statistical and predictive analysis functions.
+- `data/` separates raw, interim, processed and quality-report outputs. The source event log is intentionally not stored in the repository.
+- `docs/` contains project governance, data definitions, deployment instructions and phase-wise research reports.
+- `tests/` contains automated tests for the analytics modules.
+- `.github/workflows/` runs the project test suite on GitHub Actions.
 
 ## Current status
 
