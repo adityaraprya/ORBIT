@@ -122,7 +122,8 @@ ORBIT/
 │   ├── test_process.py
 │   ├── test_statistics.py
 │   ├── test_predictive.py
-│   └── test_network.py
+│   ├── test_network.py
+│   └── test_loader.py
 ├── .github/workflows/ci.yml        # Automated test workflow
 ├── .streamlit/config.toml          # Streamlit theme and server config
 ├── .devcontainer/devcontainer.json # Development-container settings
@@ -144,7 +145,7 @@ ORBIT/
 
 ## Current status
 
-**Phase 7 final validation and deployment preparation completed.** XES/XES.GZ ingestion now explicitly returns a pandas DataFrame, gzip decompression is handled by ORBIT, and dedicated loader regression tests cover XES, compressed XES, CSV, and upload cursor preservation. Deployment instructions are documented; a live Streamlit deployment and hosted-browser smoke test still require owner authorization. See [Phase 7 Final Validation](docs/reports/PHASE_7_FINAL_VALIDATION.md).
+**Phase 7 implementation and deployment preparation completed; the new loader regression tests are awaiting the latest CI result.** XES/XES.GZ ingestion now explicitly returns a pandas DataFrame, gzip decompression is handled by ORBIT, and dedicated loader regression tests cover XES, compressed XES, CSV, and upload cursor preservation. Deployment instructions are documented; a live Streamlit deployment and hosted-browser smoke test still require owner authorization. See [Phase 7 Final Validation](docs/reports/PHASE_7_FINAL_VALIDATION.md).
 
 **Phase 6 network analysis completed, including empirical execution.** The uploaded official XES log yielded 9,454 adjacent `org:group` label changes across 3,820 cases and 2,463 distinct directed edges. The most frequent transition was `G96 → G97` across 251 cases. At the dashboard's default five-case threshold, the group network contains 332 edges and 218 labels. Centrality rankings are threshold-sensitive, and `org:group` / `org:resource` semantics are not independently verified; these are handoff proxies, not confirmed team transfers. The report includes the source-file SHA-256, full methodology, results, sensitivity analysis and limitations: [Phase 6 Network Analysis](docs/reports/PHASE_6_NETWORK_ANALYSIS.md).
 
