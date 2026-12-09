@@ -36,6 +36,8 @@ Download the official archive from the challenge page. Place the original, unmod
 - Activity frequency and directly-following transition summaries
 - Lifecycle/status transition analysis kept separate from activity transitions
 - Distinct case counts and adjacent-event timestamp-gap summaries for status pairs
+- Product/impact stratification of Resolved → Closed inter-event gaps
+- Last-recorded-status profiling with activity/status kept distinct
 - Case-level first-to-last event spans (elapsed time, not active handling time)
 - Ordered process-variant frequency analysis
 - Categorical resource/group label-change proxies with interpretation guardrails
@@ -90,7 +92,7 @@ orbit/
 
 ## Current status
 
-**Phase 2 process-analysis foundation implemented.** The supplied BPI 2013 incident log was validated (7,554 cases; 65,533 events), and the report is published at [docs/reports/PHASE_1_DATA_VALIDATION.md](docs/reports/PHASE_1_DATA_VALIDATION.md). Lifecycle/status transition analysis is documented in [docs/reports/PHASE_2_LIFECYCLE_ANALYSIS.md](docs/reports/PHASE_2_LIFECYCLE_ANALYSIS.md). Reusable code now calculates case elapsed spans, ordered process variants, and cautious categorical label-change proxies. These are descriptive analyses, not evidence of active work time, verified team handoffs, causality, or ROI. Automated tests have been added; their GitHub Actions result still needs verification.
+**Phase 3 bottleneck investigation implemented.** The supplied BPI 2013 incident log was validated (7,554 cases; 65,533 events), and the report is published at [docs/reports/PHASE_1_DATA_VALIDATION.md](docs/reports/PHASE_1_DATA_VALIDATION.md). Lifecycle/status transition analysis is documented in [docs/reports/PHASE_2_LIFECYCLE_ANALYSIS.md](docs/reports/PHASE_2_LIFECYCLE_ANALYSIS.md). The product/impact stratification and trace-ending investigation are documented in [docs/reports/PHASE_3_BOTTLENECK_INVESTIGATION.md](docs/reports/PHASE_3_BOTTLENECK_INVESTIGATION.md). Reusable code now calculates case elapsed spans, ordered process variants, categorical label-change proxies, status-pair gaps and last-recorded-status profiles. These are descriptive analyses, not evidence of active work time, verified team handoffs, causality, or ROI. Automated tests have been added; their GitHub Actions result still needs verification.
 
 ## Planned phases
 
