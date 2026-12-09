@@ -114,15 +114,37 @@ def lifecycle_transition_counts(
     lifecycle_col: str,
     time_col: str,
 ) -> pd.DataFrame:
-    """Count directly-following lifecycle/status changes within each case."""
+    """Summarize adjacent lifecycle/status transitions within each case.
+
+    Inter-event gaps are timestamp differences between adjacent records, not
+    verified status dwell time or active/waiting work time.
+    """
     work = prepare_event_log(frame, case_col, lifecycle_col, time_col)
-    work["_next_status"] = work.groupby(case_col, sort=False)[lifecycle_col].shift(-1)
+    grouped = work.groupby(case_col, sort=False)
+    work["_next_status"] = grouped[lifecycle_col].shift(-1)
+    work["_next_timestamp"] = grouped["_orbit_timestamp"].shift(-1)
+    work["_interevent_hours"] = (
+        work["_next_timestamp"] - work["_orbit_timestamp"]
+    ).dt.total_seconds() / 3600
     pairs = work.dropna(subset=[lifecycle_col, "_next_status"])
     if pairs.empty:
-        return pd.DataFrame(columns=["from_status", "to_status", "count"])
+        return pd.DataFrame(columns=[
+            "from_status", "to_status", "count", "cases",
+            "median_interevent_hours", "p90_interevent_hours",
+        ])
     return (
         pairs.groupby([lifecycle_col, "_next_status"])
-        .size().reset_index(name="count")
-        .rename(columns={lifecycle_col: "from_status", "_next_status": "to_status"})
-        .sort_values("count", ascending=False).reset_index(drop=True)
+        .agg(
+            count=(case_col, "size"),
+            cases=(case_col, "nunique"),
+            median_interevent_hours=("_interevent_hours", "median"),
+            p90_interevent_hours=("_interevent_hours", lambda values: values.quantile(.90)),
+        )
+        .reset_index()
+        .rename(columns={
+            lifecycle_col: "from_status",
+            "_next_status": "to_status",
+        })
+        .sort_values("count", ascending=False)
+        .reset_index(drop=True)
     )
