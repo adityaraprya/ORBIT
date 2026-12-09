@@ -82,3 +82,52 @@ def test_lifecycle_transition_metrics_include_case_count_and_event_gap():
     assert row["cases"] == 2
     assert row["median_interevent_hours"] == 3.0
     assert row["p90_interevent_hours"] == 3.8
+
+
+def test_lifecycle_pair_details_and_grouped_gap_summary():
+    from orbit.analytics.process import (
+        lifecycle_pair_details,
+        grouped_lifecycle_gap_summary,
+    )
+
+    frame = pd.DataFrame({
+        "case": ["A", "A", "B", "B", "C", "C"],
+        "status": ["Resolved", "Closed", "Resolved", "Closed", "Resolved", "Closed"],
+        "activity": ["Completed", "Completed", "Completed", "Completed", "Completed", "Completed"],
+        "timestamp": [
+            "2024-01-01T00:00:00Z", "2024-01-01T12:00:00Z",
+            "2024-01-02T00:00:00Z", "2024-01-09T00:00:00Z",
+            "2024-01-03T00:00:00Z", "2024-01-03T06:00:00Z",
+        ],
+        "impact": ["Low", "Low", "High", "High", "Low", "Low"],
+    })
+    details = lifecycle_pair_details(
+        frame, "case", "status", "timestamp", "Resolved", "Closed", ["impact"]
+    )
+    assert len(details) == 3
+    summary = grouped_lifecycle_gap_summary(details, "impact").set_index("impact")
+    assert summary.loc["Low", "pairs"] == 2
+    assert summary.loc["Low", "cases"] == 2
+    assert summary.loc["Low", "median_gap_hours"] == 9.0
+    assert summary.loc["High", "median_gap_hours"] == 168.0
+
+
+def test_last_recorded_status_profile_keeps_activity_distinct():
+    from orbit.analytics.process import last_recorded_status_profile
+
+    frame = pd.DataFrame({
+        "case": ["A", "A", "B", "B"],
+        "status": ["In Progress", "In Call", "In Progress", "Resolved"],
+        "activity": ["Accepted", "Completed", "Accepted", "Completed"],
+        "timestamp": [
+            "2024-01-01T00:00:00Z", "2024-01-01T01:00:00Z",
+            "2024-01-02T00:00:00Z", "2024-01-02T02:00:00Z",
+        ],
+    })
+    result = last_recorded_status_profile(
+        frame, "case", "status", "timestamp", "activity"
+    )
+    row = result[result["last_status"] == "In Call"].iloc[0]
+    assert row["last_activity"] == "Completed"
+    assert row["cases"] == 1
+    assert row["share"] == 0.5
