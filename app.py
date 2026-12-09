@@ -4,7 +4,7 @@ import streamlit as st
 
 from orbit.ingestion.loader import load_event_log
 from orbit.analytics.summary import build_summary, activity_counts, transition_counts
-from orbit.analytics.process import case_metrics, process_variants, categorical_change_counts, lifecycle_transition_counts
+from orbit.analytics.process import case_metrics, process_variants, categorical_change_counts, lifecycle_transition_counts, lifecycle_pair_details, grouped_lifecycle_gap_summary, last_recorded_status_profile
 
 st.set_page_config(page_title="ORBIT | Operations Intelligence", page_icon="🛰️", layout="wide")
 
@@ -131,6 +131,56 @@ with tab_handoffs:
             st.dataframe(changes.sort_values("label_changes", ascending=False).head(25), use_container_width=True, hide_index=True)
     else:
         st.info("No org:group or org:resource field was found in this upload.")
+
+
+with tab_bottleneck:
+    st.markdown("#### Last recorded status by case")
+    st.caption("This shows the last event observed in each trace. It is not automatically a confirmed incident outcome or proof that a case remained unresolved.")
+    lifecycle_col = "lifecycle:transition" if "lifecycle:transition" in frame.columns else None
+    if lifecycle_col:
+        terminal_profile = last_recorded_status_profile(
+            frame, case_col, lifecycle_col, time_col, activity_col
+        )
+        if not terminal_profile.empty:
+            incall_rows = terminal_profile[terminal_profile["last_status"] == "In Call"]
+            incall_cases = int(incall_rows["cases"].sum())
+            incall_share = float(incall_rows["share"].sum())
+            metric_cols = st.columns(2)
+            metric_cols[0].metric("Cases whose last status is In Call", f"{incall_cases:,}")
+            metric_cols[1].metric("Share of all cases", f"{incall_share:.1%}")
+            st.dataframe(terminal_profile, use_container_width=True, hide_index=True)
+
+        st.divider()
+        st.markdown("#### Resolved → Closed inter-event gaps")
+        st.caption("The gap is the time between adjacent Resolved and Closed status events. It is not verified status dwell time, active work time, or an SLA measure.")
+        group_candidates = [c for c in ["impact", "product"] if c in frame.columns]
+        if group_candidates:
+            pair_details = lifecycle_pair_details(
+                frame, case_col, lifecycle_col, time_col,
+                "Resolved", "Closed", group_candidates
+            )
+            if not pair_details.empty:
+                metric_cols = st.columns(4)
+                metric_cols[0].metric("Adjacent pairs", f"{len(pair_details):,}")
+                metric_cols[1].metric("Distinct cases", f"{pair_details['case_id'].nunique():,}")
+                metric_cols[2].metric("Median gap", f"{pair_details['interevent_hours'].median():.1f} hours")
+                metric_cols[3].metric("At least 6 days", f"{(pair_details['interevent_hours'] >= 144).mean():.1%}")
+
+                for group_col in group_candidates:
+                    st.markdown(f"**Breakdown by {group_col}**")
+                    grouped = grouped_lifecycle_gap_summary(
+                        pair_details, group_col, min_pairs=30
+                    ).head(15)
+                    if not grouped.empty:
+                        st.dataframe(grouped, use_container_width=True, hide_index=True)
+                    else:
+                        st.info(f"No {group_col} categories meet the 30-pair reporting threshold.")
+            else:
+                st.info("No adjacent Resolved → Closed status pairs were found.")
+        else:
+            st.info("This upload has no impact or product field for stratified analysis.")
+    else:
+        st.info("The lifecycle:transition field is required for this investigation.")
 
 with tab_quality:
     st.markdown("#### Validation notes")
