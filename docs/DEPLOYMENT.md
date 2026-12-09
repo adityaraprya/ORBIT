@@ -19,6 +19,8 @@ The application does not bundle the third-party dataset. Do not commit credentia
 
 ## Release status and smoke test
 
-A live application URL has been supplied by the project owner. The remaining release check is a browser-level smoke test. Open the URL, upload the official BPI incident `.xes.gz` file, confirm 7,554 cases and 65,533 events, and inspect all eight tabs for rendering errors. Record any exception messages and verify the predictive and statistical tabs complete without errors. Do not treat the app as verified solely because the URL resolves.
+A live application URL has been supplied by the project owner. An owner-provided browser screenshot confirms that the official `.xes.gz` file uploads successfully, the overview displays 7,554 cases, 65,533 events, 4 activities and 7,554 cases with valid timestamps, and the Event flow tab renders activity charts, lifecycle/status transitions and process variants. The displayed Resolved → Closed summary (5,704 adjacent pairs, 5,574 cases, 176.725-hour median gap) matches the validated analysis.
+
+**Still to test:** Case performance, Categorical changes, Network analysis, Bottleneck investigation, Statistical validation, Predictive monitoring and Data quality. Capture any errors and verify the statistical and predictive tabs complete without exceptions. This is screenshot-based verification, not an independent automated browser test.
 
 See [Phase 7 — Final Validation and Deployment Readiness](reports/PHASE_7_FINAL_VALIDATION.md) for the validation scope and remaining checks.
