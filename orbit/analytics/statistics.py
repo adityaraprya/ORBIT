@@ -107,14 +107,13 @@ def fit_gap_risk_model(
 
     impact_counts = work["impact_group"].value_counts()
     rare_impacts = impact_counts[impact_counts < min_impact_size].index
-    work["impact_model"] = work["impact_group"].where(
-        ~work["impact_group"].isin(rare_impacts), "Other impact"
-    )
+    work = work[~work["impact_group"].isin(rare_impacts)].copy()
+    work["impact_model"] = work["impact_group"]
     if work["product_group"].nunique() < 2 or work["impact_model"].nunique() < 2:
-        raise ValueError("At least two product and impact groups are required")
+        raise ValueError("At least two product and impact groups are required after rare-impact exclusion")
 
     model = smf.glm(
-        "long_gap ~ C(product_group) + C(impact_model)",
+        "long_gap ~ C(product_group, Treatment(reference='Other products')) + C(impact_model, Treatment(reference='Low'))",
         data=work,
         family=sm.families.Binomial(),
     ).fit(cov_type="HC3")
