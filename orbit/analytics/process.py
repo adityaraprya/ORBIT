@@ -148,3 +148,103 @@ def lifecycle_transition_counts(
         .sort_values("count", ascending=False)
         .reset_index(drop=True)
     )
+
+
+def lifecycle_pair_details(
+    frame: pd.DataFrame,
+    case_col: str,
+    lifecycle_col: str,
+    time_col: str,
+    from_status: str,
+    to_status: str,
+    group_cols: list[str] | None = None,
+) -> pd.DataFrame:
+    """Return row-level details for one adjacent lifecycle/status pair.
+
+    The elapsed value is an inter-event timestamp gap, not verified status
+    dwell time or active handling time.
+    """
+    extras = group_cols or []
+    work = prepare_event_log(
+        frame, case_col, lifecycle_col, time_col, extra_cols=extras
+    )
+    grouped = work.groupby(case_col, sort=False)
+    work["_next_status"] = grouped[lifecycle_col].shift(-1)
+    work["_next_timestamp"] = grouped["_orbit_timestamp"].shift(-1)
+    work["_interevent_hours"] = (
+        work["_next_timestamp"] - work["_orbit_timestamp"]
+    ).dt.total_seconds() / 3600
+    matched = work[
+        work[lifecycle_col].eq(from_status)
+        & work["_next_status"].eq(to_status)
+    ].copy()
+    output_cols = [case_col, "_interevent_hours"] + extras
+    return matched[output_cols].rename(columns={
+        case_col: "case_id",
+        "_interevent_hours": "interevent_hours",
+    }).reset_index(drop=True)
+
+
+def grouped_lifecycle_gap_summary(
+    pair_details: pd.DataFrame,
+    group_col: str,
+    min_pairs: int = 1,
+) -> pd.DataFrame:
+    """Summarize pair-gap distributions by a categorical case/event field."""
+    if group_col not in pair_details.columns:
+        raise ValueError(f"Missing grouping column: {group_col}")
+    work = pair_details.copy()
+    work["_under_24h"] = work["interevent_hours"] < 24
+    work["_over_6d"] = work["interevent_hours"] >= 144
+    result = (
+        work.groupby(group_col, dropna=False)
+        .agg(
+            pairs=("interevent_hours", "size"),
+            cases=("case_id", "nunique"),
+            median_gap_hours=("interevent_hours", "median"),
+            p90_gap_hours=("interevent_hours", lambda values: values.quantile(.90)),
+            share_under_24h=("_under_24h", "mean"),
+            share_at_least_6d=("_over_6d", "mean"),
+        )
+        .reset_index()
+    )
+    return (
+        result[result["pairs"] >= min_pairs]
+        .sort_values("pairs", ascending=False)
+        .reset_index(drop=True)
+    )
+
+
+def last_recorded_status_profile(
+    frame: pd.DataFrame,
+    case_col: str,
+    lifecycle_col: str,
+    time_col: str,
+    activity_col: str | None = None,
+) -> pd.DataFrame:
+    """Count each case's last recorded status and last activity, if supplied.
+
+    A last-recorded status is not necessarily a confirmed business outcome:
+    traces may be incomplete or the source log may end mid-process.
+    """
+    extras = [activity_col] if activity_col else []
+    work = prepare_event_log(
+        frame, case_col, lifecycle_col, time_col, extra_cols=extras
+    )
+    if work.empty:
+        return pd.DataFrame(columns=[
+            "last_status", "last_activity", "cases", "share"
+        ])
+    last_events = work.groupby(case_col, sort=False).tail(1)
+    group_cols = [lifecycle_col] + extras
+    result = (
+        last_events.groupby(group_cols, dropna=False)
+        .size().reset_index(name="cases")
+        .rename(columns={lifecycle_col: "last_status"})
+    )
+    if activity_col:
+        result = result.rename(columns={activity_col: "last_activity"})
+    else:
+        result["last_activity"] = "Not selected"
+    result["share"] = result["cases"] / last_events[case_col].nunique()
+    return result.sort_values("cases", ascending=False).reset_index(drop=True)
