@@ -5,6 +5,7 @@ import streamlit as st
 from orbit.ingestion.loader import load_event_log
 from orbit.analytics.summary import build_summary, activity_counts, transition_counts
 from orbit.analytics.process import case_metrics, process_variants, categorical_change_counts, lifecycle_transition_counts, lifecycle_pair_details, grouped_lifecycle_gap_summary, last_recorded_status_profile
+from orbit.analytics.statistics import build_case_level_gap_dataset, kruskal_group_comparisons, fit_gap_risk_model
 
 st.set_page_config(page_title="ORBIT | Operations Intelligence", page_icon="🛰️", layout="wide")
 
@@ -71,7 +72,7 @@ m2.metric("Events", f"{summary['events']:,}")
 m3.metric("Activities", f"{summary['activities']:,}")
 m4.metric("Cases with valid timestamps", f"{summary['cases_with_valid_timestamps']:,}")
 
-tab_flow, tab_cases, tab_handoffs, tab_bottleneck, tab_quality = st.tabs(["Event flow", "Case performance", "Categorical changes", "Bottleneck investigation", "Data quality"])
+tab_flow, tab_cases, tab_handoffs, tab_bottleneck, tab_quality = st.tabs(["Event flow", "Case performance", "Categorical changes", "Bottleneck investigation", "Statistical validation", "Data quality"])
 
 with tab_flow:
     left, right = st.columns(2)
@@ -181,6 +182,52 @@ with tab_bottleneck:
             st.info("This upload has no impact or product field for stratified analysis.")
     else:
         st.info("The lifecycle:transition field is required for this investigation.")
+
+
+with tab_statistical:
+    st.markdown("#### Case-level statistical validation")
+    st.caption("One row per incident: repeated Resolved → Closed pairs are reduced to the case median before inference. The six-day cut-off is exploratory, not a documented SLA.")
+    lifecycle_col = "lifecycle:transition" if "lifecycle:transition" in frame.columns else None
+    if lifecycle_col and {"product", "impact"}.issubset(frame.columns):
+        details = lifecycle_pair_details(
+            frame, case_col, lifecycle_col, time_col,
+            "Resolved", "Closed", ["product", "impact"]
+        )
+        if details.empty:
+            st.info("No adjacent Resolved → Closed pairs were found.")
+        else:
+            try:
+                case_data = build_case_level_gap_dataset(details)
+                c1, c2, c3 = st.columns(3)
+                c1.metric("Cases in analysis", f"{len(case_data):,}")
+                c2.metric("Median case-level gap", f"{case_data['median_gap_hours'].median():.1f} hours")
+                c3.metric("Cases with gap ≥ 6 days", f"{case_data['long_gap'].mean():.1%}")
+                st.markdown("**Case-level analysis dataset**")
+                st.dataframe(case_data, use_container_width=True, hide_index=True)
+
+                impact_data = case_data[case_data["impact_group"].isin(["Low", "Medium", "High"])]
+                impact_test = kruskal_group_comparisons(impact_data, "impact_group")
+                product_test = kruskal_group_comparisons(case_data, "product_group")
+                test_rows = [
+                    {"Grouping": "Impact (Low / Medium / High)", **impact_test},
+                    {"Grouping": "Product (top 12 + pooled Other)", **product_test},
+                ]
+                st.markdown("**Kruskal–Wallis group comparisons**")
+                st.dataframe(pd.DataFrame(test_rows), use_container_width=True, hide_index=True)
+                st.caption("Epsilon-squared is an effect-size estimate. Statistical significance does not imply operational importance or causality.")
+
+                st.markdown("**Exploratory adjusted logistic model**")
+                try:
+                    model, odds_table, fitted_data = fit_gap_risk_model(case_data)
+                    st.write(f"Model observations: {int(model.nobs):,} · HC3 robust standard errors · outcome: case median gap ≥ 144 hours")
+                    st.dataframe(odds_table, use_container_width=True, hide_index=True)
+                    st.caption("Odds ratios compare each category with the reference category (Other products / Low impact). Rare impact groups are pooled. Product categories were selected exploratorily; confounding and post-selection remain.")
+                except Exception as model_error:
+                    st.warning(f"Model not fitted: {model_error}")
+            except Exception as analysis_error:
+                st.error(f"Statistical analysis could not be prepared: {analysis_error}")
+    else:
+        st.info("Statistical validation requires lifecycle:transition, product and impact columns.")
 
 with tab_quality:
     st.markdown("#### Validation notes")
