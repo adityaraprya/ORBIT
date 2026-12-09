@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import streamlit as st
+import pandas as pd
 
 from orbit.ingestion.loader import load_event_log
 from orbit.analytics.summary import build_summary, activity_counts, transition_counts
