@@ -7,6 +7,7 @@ from orbit.ingestion.loader import load_event_log
 from orbit.analytics.summary import build_summary, activity_counts, transition_counts
 from orbit.analytics.process import case_metrics, process_variants, categorical_change_counts, lifecycle_transition_counts, lifecycle_pair_details, grouped_lifecycle_gap_summary, last_recorded_status_profile
 from orbit.analytics.statistics import build_case_level_gap_dataset, kruskal_group_comparisons, fit_gap_risk_model
+from orbit.analytics.predictive import build_early_case_dataset, fit_early_risk_model
 
 st.set_page_config(page_title="ORBIT | Operations Intelligence", page_icon="🛰️", layout="wide")
 
@@ -73,7 +74,7 @@ m2.metric("Events", f"{summary['events']:,}")
 m3.metric("Activities", f"{summary['activities']:,}")
 m4.metric("Cases with valid timestamps", f"{summary['cases_with_valid_timestamps']:,}")
 
-tab_flow, tab_cases, tab_handoffs, tab_bottleneck, tab_statistical, tab_quality = st.tabs(["Event flow", "Case performance", "Categorical changes", "Bottleneck investigation", "Statistical validation", "Data quality"])
+tab_flow, tab_cases, tab_handoffs, tab_bottleneck, tab_statistical, tab_predictive, tab_quality = st.tabs(["Event flow", "Case performance", "Categorical changes", "Bottleneck investigation", "Statistical validation", "Predictive monitoring", "Data quality"])
 
 with tab_flow:
     left, right = st.columns(2)
@@ -231,6 +232,46 @@ with tab_statistical:
                 st.error(f"Statistical analysis could not be prepared: {analysis_error}")
     else:
         st.info("Statistical validation requires lifecycle:transition, product and impact columns.")
+
+
+with tab_predictive:
+    st.markdown("#### Early incident risk monitoring")
+    st.caption("Uses only first-event attributes to estimate whether the recorded trace will span at least six days. This is not a prediction of verified resolution time.")
+    try:
+        early_data = build_early_case_dataset(frame, case_col, activity_col, time_col)
+        if early_data.empty:
+            st.info("No cases with at least two valid timestamped events were available.")
+        else:
+            st.write("Eligible cases:", f"{len(early_data):,}")
+            st.write("Observed long-span rate:", f"{early_data['long_observed_span'].mean():.1%}")
+            model, predictive_metrics, split_info, scored_cases = fit_early_risk_model(early_data)
+            st.markdown("**Chronological holdout evaluation**")
+            st.write(
+                f"Training cases: {split_info['train_cases']:,} · "
+                f"Test cases: {split_info['test_cases']:,}"
+            )
+            st.write(
+                f"Training period ends: {split_info['train_end']} · "
+                f"Test period starts: {split_info['test_start']}"
+            )
+            st.dataframe(predictive_metrics, use_container_width=True, hide_index=True)
+            st.caption(
+                "The earliest 80% of cases train the model; the latest 20% are held out. "
+                "All preprocessing is fitted on training data. Metrics describe this one historical split only."
+            )
+            st.markdown("**Highest-scored cases in the holdout period**")
+            st.dataframe(
+                scored_cases.sort_values("risk_score", ascending=False).head(25),
+                use_container_width=True,
+                hide_index=True,
+            )
+            st.warning(
+                "Risk scores are research signals, not automated decisions. The target is observed trace span, "
+                "which may be right-censored or incomplete. Confirm that first-event product/impact fields were "
+                "available at intake before using them operationally."
+            )
+    except Exception as predictive_error:
+        st.info(f"Predictive model not fitted for this upload: {predictive_error}")
 
 with tab_quality:
     st.markdown("#### Validation notes")
