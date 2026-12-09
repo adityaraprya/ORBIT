@@ -117,8 +117,8 @@ def build_label_transition_network(
             .reset_index(drop=True)
         )
 
+    # Only labels participating in retained transitions belong to this filtered network.
     graph = nx.DiGraph()
-    graph.add_nodes_from(sorted(work["_orbit_label"].dropna().unique().tolist()))
     retained_edges = edges[edges["case_count"] >= min_edge_cases]
     for row in retained_edges.itertuples(index=False):
         graph.add_edge(
