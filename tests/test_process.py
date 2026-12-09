@@ -23,7 +23,7 @@ def sample():
 
 
 def test_case_metrics_elapsed_span_and_counts():
-    result = case_metrics(sample(), "case", "activity", "timestamp").set_index("case")
+    result = case_metrics(sample(), "case", "activity", "timestamp").set_index("case_id")
     assert result.loc["A", "event_count"] == 3
     assert result.loc["A", "activity_count"] == 3
     assert result.loc["A", "elapsed_hours"] == 3.0
