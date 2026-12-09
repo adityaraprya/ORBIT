@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 from scipy.stats import kruskal
 import statsmodels.api as sm
@@ -125,9 +126,9 @@ def fit_gap_risk_model(
             continue
         rows.append({
             "term": term,
-            "odds_ratio": float(pd.np.exp(model.params[term])) if hasattr(pd, "np") else float(__import__("numpy").exp(model.params[term])),
-            "ci_lower": float(__import__("numpy").exp(ci.loc[term, 0])),
-            "ci_upper": float(__import__("numpy").exp(ci.loc[term, 1])),
+            "odds_ratio": float(np.exp(model.params[term])),
+            "ci_lower": float(np.exp(ci.loc[term, 0])),
+            "ci_upper": float(np.exp(ci.loc[term, 1])),
             "p_value": float(model.pvalues[term]),
         })
     return model, pd.DataFrame(rows), work
