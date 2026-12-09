@@ -24,3 +24,8 @@ A live application URL has been supplied by the project owner. An owner-provided
 **Still to test:** Case performance, Categorical changes, Network analysis, Bottleneck investigation, Statistical validation, Predictive monitoring and Data quality. Capture any errors and verify the statistical and predictive tabs complete without exceptions. This is screenshot-based verification, not an independent automated browser test.
 
 See [Phase 7 — Final Validation and Deployment Readiness](reports/PHASE_7_FINAL_VALIDATION.md) for the validation scope and remaining checks.
+
+
+### Network analysis — verified by owner screenshots
+
+The owner-provided screenshots verify the `org:group` network view at minimum 5 distinct cases per edge. The dashboard shows 332 retained edges, and the node metrics include D4 PageRank 0.0616 / betweenness 0.0638 and G97 PageRank 0.0493, with G97 weighted in-degree 639 and weighted out-degree 432. These match the Phase 6 validation. A separate screenshot at threshold 1 showed 2,463 edges and G97 PageRank 0.0702, also matching the threshold-sensitivity results. The graph and node metrics table rendered. Verification is based on screenshots supplied by the project owner, not an automated browser test.
