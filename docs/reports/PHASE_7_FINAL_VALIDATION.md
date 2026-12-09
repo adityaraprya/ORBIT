@@ -1,0 +1,64 @@
+# Phase 7 — Final Validation and Deployment Readiness
+
+## Objective
+
+Validate the repository's automated checks, make the XES ingestion contract explicit, and document the remaining steps required before a public deployment.
+
+## Repository and CI validation
+
+The GitHub Actions runs for the Phase 6 empirical report and README update completed successfully:
+
+- Run #64 — empirical Phase 6 report, commit `67a2993`: success.
+- Run #65 — README update, commit `b3931f1`: success.
+
+The workflow installs `requirements.txt` on Python 3.11 and runs `pytest -q`.
+
+## XES ingestion hardening
+
+The dashboard's analytics functions operate on pandas DataFrames. The ingestion layer now explicitly requests PM4Py's DataFrame return mode rather than relying on a library default.
+
+For `.xes.gz` uploads, ORBIT decompresses the gzip payload into a temporary `.xes` file before passing it to PM4Py. This makes gzip handling explicit and avoids depending on importer-specific handling of compressed filenames. The original upload is not modified, and file-like upload cursors are restored after reading.
+
+A dedicated loader test module covers:
+
+- Plain XES upload parsing.
+- Gzipped XES upload parsing.
+- DataFrame return type and expected case/activity columns.
+- Preservation of a file-like upload's read cursor.
+- CSV upload parsing.
+
+These tests run in CI, where the declared PM4Py dependency is installed. The actual user-supplied BPI source remains outside the repository.
+
+## Deployment configuration review
+
+The repository configuration was reviewed for Streamlit Community Cloud:
+
+- Entry point: `app.py`.
+- Runtime: Python 3.11.
+- Dependencies: `requirements.txt`.
+- Streamlit configuration: `.streamlit/config.toml`.
+- CI: `.github/workflows/ci.yml`.
+- Dataset handling: users upload the event log; the source data is not bundled in the repository.
+
+No application secrets are required by the current code. No raw third-party event log is committed.
+
+## Release status and remaining checks
+
+The project is **deployment-prepared, not yet publicly deployed**. A live deployment still requires the repository owner to sign in to Streamlit Community Cloud, select `adityaraprya/ORBIT`, choose `app.py), and authorize deployment.
+
+Before treating the hosted dashboard as production-ready, perform a browser-level smoke test after deployment with the official BPI incident log. Confirm that all tabs render, the XES upload completes, and the expected case/event totals are displayed. The current automated suite tests the analytics and ingestion components, but it does not replace that hosted-browser check.
+
+## Interpretation boundaries
+
+The Phase 1–6 reports remain the evidence base for dataset-specific findings. In particular:
+
+- Case elapsed span is not active handling time.
+- Observed first-to-last trace span is not verified resolution time or SLA breach.
+- `org:group` and `org:resource` transitions are label-change proxies, not confirmed team/person handoffs.
+- Centrality metrics describe the constructed label network, not employee performance.
+- Statistical associations are exploratory and do not establish causality.
+- No ROI, cost savings, or hours-saved claims are made.
+
+## Conclusion
+
+Phase 7 hardens the event-log ingestion boundary, adds explicit XES/XES.GZ regression tests, and documents the deployment procedure and outstanding hosted smoke test. Public deployment remains an owner-authorized action.
