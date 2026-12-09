@@ -96,7 +96,8 @@ ORBIT/
 │       ├── summary.py             # Dataset summary and quality metrics
 │       ├── process.py              # Case, variant and lifecycle analysis
 │       ├── statistics.py           # Case-level statistical validation
-│       └── predictive.py           # Leakage-aware early-risk modelling
+│       ├── predictive.py           # Leakage-aware early-risk modelling
+│       └── network.py               # Directed label-transition networks
 ├── data/
 │   ├── raw/                        # Original source files (not committed)
 │   ├── interim/                    # Intermediate processing outputs
@@ -110,7 +111,8 @@ ORBIT/
 │   │   ├── PHASE_2_LIFECYCLE_ANALYSIS.md
 │   │   ├── PHASE_3_BOTTLENECK_INVESTIGATION.md
 │   │   ├── PHASE_4_STATISTICAL_VALIDATION.md
-│   │   └── PHASE_5_PREDICTIVE_MONITORING.md
+│   │   ├── PHASE_5_PREDICTIVE_MONITORING.md
+│   │   └── PHASE_6_NETWORK_ANALYSIS.md
 │   ├── DATA_DICTIONARY.md
 │   ├── PROJECT_CHARTER.md
 │   └── DEPLOYMENT.md
@@ -118,7 +120,8 @@ ORBIT/
 │   ├── test_summary.py
 │   ├── test_process.py
 │   ├── test_statistics.py
-│   └── test_predictive.py
+│   ├── test_predictive.py
+│   └── test_network.py
 ├── .github/workflows/ci.yml        # Automated test workflow
 ├── .streamlit/config.toml          # Streamlit theme and server config
 ├── .devcontainer/devcontainer.json # Development-container settings
