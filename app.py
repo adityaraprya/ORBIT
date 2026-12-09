@@ -4,6 +4,7 @@ import streamlit as st
 
 from orbit.ingestion.loader import load_event_log
 from orbit.analytics.summary import build_summary, activity_counts, transition_counts
+from orbit.analytics.process import case_metrics, process_variants, categorical_change_counts
 
 st.set_page_config(page_title="ORBIT | Operations Intelligence", page_icon="🛰️", layout="wide")
 
@@ -29,13 +30,13 @@ with st.sidebar:
 
 if uploaded is None:
     st.info("Upload the official incident event log to begin. The repository intentionally ships without third-party dataset records.")
-    st.subheader("What this workspace will calculate")
+    st.subheader("What this workspace calculates")
     cols = st.columns(3)
-    cols[0].metric("Case-level", "Duration & variants")
+    cols[0].metric("Case-level", "Elapsed span & variants")
     cols[1].metric("Event-level", "Activities & transitions")
     cols[2].metric("Quality", "Missingness & chronology")
     st.markdown("### Research guardrails")
-    st.markdown("- Event counts are not case counts.\n- Elapsed time is not active handling time.\n- Resource labels are not verified employee identities.\n- Predictive models will be added only after leakage checks.")
+    st.markdown("- Event counts are not case counts.\n- Elapsed time is not active handling time.\n- Resource/group labels are not verified employee/team identities.\n- Predictive models will be added only after leakage checks.")
     st.stop()
 
 try:
@@ -59,6 +60,9 @@ activity_col = b.selectbox("Activity", columns, index=columns.index(guess(["conc
 time_col = c.selectbox("Timestamp", columns, index=columns.index(guess(["time:timestamp", "timestamp", "event_time", "datetime", "created"], columns[min(2, len(columns)-1)])))
 
 summary = build_summary(frame, case_col, activity_col, time_col)
+cases = case_metrics(frame, case_col, activity_col, time_col)
+variants = process_variants(frame, case_col, activity_col, time_col, top_n=15)
+
 st.divider()
 st.subheader("Event-log overview")
 m1, m2, m3, m4 = st.columns(4)
@@ -67,22 +71,60 @@ m2.metric("Events", f"{summary['events']:,}")
 m3.metric("Activities", f"{summary['activities']:,}")
 m4.metric("Cases with valid timestamps", f"{summary['cases_with_valid_timestamps']:,}")
 
-left, right = st.columns(2)
-with left:
-    st.markdown("#### Most frequent activities")
-    st.bar_chart(activity_counts(frame, activity_col).head(15).set_index("activity"))
-with right:
-    st.markdown("#### Most frequent directly-following transitions")
-    transitions = transition_counts(frame, case_col, activity_col, time_col).head(15)
-    if not transitions.empty:
-        transitions["transition"] = transitions["from_activity"].astype(str) + " → " + transitions["to_activity"].astype(str)
-        st.bar_chart(transitions.set_index("transition")["count"])
-    else:
-        st.write("No valid consecutive transitions could be calculated.")
+tab_flow, tab_cases, tab_handoffs, tab_quality = st.tabs(["Event flow", "Case performance", "Categorical changes", "Data quality"])
 
-st.markdown("#### Validation notes")
-for note in summary["notes"]:
-    st.write(f"- {note}")
-st.download_button("Download validation summary (CSV)", summary["quality_frame"].to_csv(index=False), "orbit_validation_summary.csv", "text/csv")
+with tab_flow:
+    left, right = st.columns(2)
+    with left:
+        st.markdown("#### Most frequent activities")
+        st.bar_chart(activity_counts(frame, activity_col).head(15).set_index("activity"))
+    with right:
+        st.markdown("#### Most frequent directly-following transitions")
+        transitions = transition_counts(frame, case_col, activity_col, time_col).head(15)
+        if not transitions.empty:
+            transitions["transition"] = transitions["from_activity"].astype(str) + " → " + transitions["to_activity"].astype(str)
+            st.bar_chart(transitions.set_index("transition")["count"])
+        else:
+            st.write("No valid consecutive transitions could be calculated.")
+    st.markdown("#### Most common process variants")
+    if not variants.empty:
+        st.dataframe(variants, use_container_width=True, hide_index=True)
+    else:
+        st.info("No valid process sequences were available.")
+
+with tab_cases:
+    st.markdown("#### First-to-last event span")
+    st.caption("Elapsed calendar time between the first and last recorded event in a case. This is not active handling time.")
+    if not cases.empty:
+        metric_cols = st.columns(3)
+        metric_cols[0].metric("Median elapsed span", f"{cases['elapsed_hours'].median() / 24:.2f} days")
+        metric_cols[1].metric("90th percentile", f"{cases['elapsed_hours'].quantile(.90) / 24:.2f} days")
+        metric_cols[2].metric("Maximum", f"{cases['elapsed_hours'].max() / 24:.2f} days")
+        st.bar_chart(cases["elapsed_hours"].clip(upper=cases["elapsed_hours"].quantile(.95)).value_counts(bins=20).sort_index())
+        st.dataframe(cases.sort_values("elapsed_hours", ascending=False).head(25), use_container_width=True, hide_index=True)
+    else:
+        st.info("No cases with valid case, activity and timestamp fields were available.")
+
+with tab_handoffs:
+    candidates = [column for column in ["org:group", "org:resource"] if column in frame.columns]
+    st.markdown("#### Categorical label-change proxy")
+    st.caption("A change in a recorded label between consecutive events. This does not prove a person-to-person or team-to-team handoff.")
+    if candidates:
+        category_col = st.selectbox("Categorical field", candidates)
+        changes = categorical_change_counts(frame, case_col, activity_col, time_col, category_col)
+        if not changes.empty:
+            st.metric("Cases with at least one recorded label change", f"{int((changes['label_changes'] > 0).sum()):,}")
+            st.metric("Total recorded label changes", f"{int(changes['label_changes'].sum()):,}")
+            st.dataframe(changes.sort_values("label_changes", ascending=False).head(25), use_container_width=True, hide_index=True)
+    else:
+        st.info("No org:group or org:resource field was found in this upload.")
+
+with tab_quality:
+    st.markdown("#### Validation notes")
+    for note in summary["notes"]:
+        st.write(f"- {note}")
+    st.dataframe(summary["quality_frame"], use_container_width=True, hide_index=True)
+    st.download_button("Download validation summary (CSV)", summary["quality_frame"].to_csv(index=False), "orbit_validation_summary.csv", "text/csv")
+
 with st.expander("Preview uploaded records"):
     st.dataframe(frame.head(100), use_container_width=True)
