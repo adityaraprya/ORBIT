@@ -53,7 +53,7 @@ Download the official archive from the challenge page. Place the original, unmod
 
 ## Live dashboard
 
-**Deployed application:** [https://adityaorbit.streamlit.app/](https://adityaorbit.streamlit.app/) (deployment URL supplied by the project owner). Owner-provided screenshots verify dataset upload and all analysis tabs except Data quality: Event flow, Case performance, Categorical changes, Network analysis, Bottleneck investigation, Statistical validation, and Predictive monitoring; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+**Deployed application:** [https://adityaorbit.streamlit.app/](https://adityaorbit.streamlit.app/) (deployment URL supplied by the project owner). Owner-provided screenshots verify dataset upload and all eight dashboard tabs: Event flow, Case performance, Categorical changes, Network analysis, Bottleneck investigation, Statistical validation, Predictive monitoring, and Data quality; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for deployment and verification details.
 
@@ -147,7 +147,7 @@ ORBIT/
 
 ## Current status
 
-**Phase 7 implementation completed and the Streamlit deployment is undergoing screenshot-based smoke testing. GitHub Actions run #81 completed successfully; run #67 previously passed all 26 tests, including plain-XES, gzip-XES, and CSV ingestion regression tests. Owner-provided screenshots verify upload and overview counts, plus Event flow, Case performance, Categorical changes, Network analysis, Bottleneck investigation, Statistical validation, and Predictive monitoring. Only Data quality remains to be checked.** XES/XES.GZ ingestion now explicitly returns a pandas DataFrame, gzip decompression is handled by ORBIT, and dedicated loader regression tests cover XES, compressed XES, CSV, and upload cursor preservation. Deployment instructions are documented; the project owner has supplied the live Streamlit URL and screenshots for seven verified tabs. Only Data quality remains to be checked. See [Phase 7 Final Validation](docs/reports/PHASE_7_FINAL_VALIDATION.md).
+**Phase 7 implementation completed and the Streamlit deployment is undergoing screenshot-based smoke testing. GitHub Actions run #81 completed successfully; run #67 previously passed all 26 tests, including plain-XES, gzip-XES, and CSV ingestion regression tests. Owner-provided screenshots verify upload and overview counts and all eight dashboard tabs, including Data quality.** XES/XES.GZ ingestion now explicitly returns a pandas DataFrame, gzip decompression is handled by ORBIT, and dedicated loader regression tests cover XES, compressed XES, CSV, and upload cursor preservation. Deployment instructions are documented; the project owner has supplied the live Streamlit URL and screenshots verifying all eight dashboard tabs. See [Phase 7 Final Validation](docs/reports/PHASE_7_FINAL_VALIDATION.md).
 
 **Phase 6 network analysis completed, including empirical execution.** The uploaded official XES log yielded 9,454 adjacent `org:group` label changes across 3,820 cases and 2,463 distinct directed edges. The most frequent transition was `G96 → G97` across 251 cases. At the dashboard's default five-case threshold, the group network contains 332 edges and 218 labels. Centrality rankings are threshold-sensitive, and `org:group` / `org:resource` semantics are not independently verified; these are handoff proxies, not confirmed team transfers. The report includes the source-file SHA-256, full methodology, results, sensitivity analysis and limitations: [Phase 6 Network Analysis](docs/reports/PHASE_6_NETWORK_ANALYSIS.md).
 
@@ -165,7 +165,7 @@ The source log is not committed to this repository. The dashboard requires the o
 4. Statistical investigation
 5. Leakage-aware predictive monitoring design and chronological evaluation
 6. Network and handoff analysis — implementation and empirical analysis complete
-7. Final dashboard validation and deployment — implementation complete; hosted smoke testing in progress
+7. Final dashboard validation and deployment — implementation complete; all eight tabs screenshot-verified by the project owner
 
 ## Responsible interpretation
 
@@ -180,4 +180,4 @@ The source log is not committed to this repository. The dashboard requires the o
 The ORBIT source code is licensed under the MIT License (see [LICENSE](LICENSE)). This does not change the license or terms applying to the third-party dataset.
 
 
-The owner-provided live screenshots also verify the Network analysis tab at minimum 5 distinct cases per edge: 332 retained edges, D4 PageRank 0.0616 and betweenness 0.0638, and G97 PageRank 0.0493. These match the Phase 6 validated results. The threshold-1 view also matches the validated 2,463-edge result and G97 PageRank 0.0702. Screenshot-based verification is complete for seven tabs; only Data quality remains to be checked.
+The owner-provided live screenshots also verify the Network analysis tab at minimum 5 distinct cases per edge: 332 retained edges, D4 PageRank 0.0616 and betweenness 0.0638, and G97 PageRank 0.0493. These match the Phase 6 validated results. The threshold-1 view also matches the validated 2,463-edge result and G97 PageRank 0.0702. Screenshot-based verification is complete for all eight dashboard tabs.
