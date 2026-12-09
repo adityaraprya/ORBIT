@@ -11,7 +11,7 @@ The GitHub Actions runs for the Phase 6 empirical report and README update compl
 - Run #64 — empirical Phase 6 report, commit `67a2993`: success.
 - Run #65 — README update, commit `b3931f1`: success.
 
-The workflow installs `requirements.txt` on Python 3.11 and runs `pytest -q`.
+The workflow installs `requirements.txt` on Python 3.11 and runs `pytest -q`. GitHub Actions run #67 (loader regression-test commit `fd2999d`) completed successfully: **26 tests passed**. The XES/XES.GZ tests executed with PM4Py 2.7.23.16 installed in CI.
 
 ## XES ingestion hardening
 
