@@ -2,7 +2,7 @@
 
 ## Live application
 
-The project owner supplied this deployed URL: [https://adityaorbit.streamlit.app/](https://adityaorbit.streamlit.app/). Owner-provided screenshots verify dataset upload, the expected overview counts, and rendering of the Event flow and Network analysis tabs. This is screenshot-based verification, not an independent automated browser test.
+The project owner supplied this deployed URL: [https://adityaorbit.streamlit.app/](https://adityaorbit.streamlit.app/). Owner-provided screenshots verify dataset upload, expected overview counts, and seven analysis tabs: Event flow, Case performance, Categorical changes, Network analysis, Bottleneck investigation, Statistical validation and Predictive monitoring. Data quality remains to be checked. This is screenshot-based verification, not an independent automated browser test.
 
 ## Deployment steps
 
@@ -21,7 +21,7 @@ The application does not bundle the third-party dataset. Do not commit credentia
 
 A live application URL has been supplied by the project owner. An owner-provided browser screenshot confirms that the official `.xes.gz` file uploads successfully, the overview displays 7,554 cases, 65,533 events, 4 activities and 7,554 cases with valid timestamps, and the Event flow tab renders activity charts, lifecycle/status transitions and process variants. The displayed Resolved → Closed summary (5,704 adjacent pairs, 5,574 cases, 176.725-hour median gap) matches the validated analysis.
 
-**Still to test:** Case performance, Categorical changes, Bottleneck investigation, Statistical validation, Predictive monitoring and Data quality. Network analysis has been checked separately below. Capture any errors and verify the statistical and predictive tabs complete without exceptions. This is screenshot-based verification, not an independent automated browser test.
+**Still to test:** Data quality. Owner-provided screenshots verify the other seven tabs. The additional tab checks are summarized below. Capture any errors and verify the statistical and predictive tabs complete without exceptions. This is screenshot-based verification, not an independent automated browser test.
 
 See [Phase 7 — Final Validation and Deployment Readiness](reports/PHASE_7_FINAL_VALIDATION.md) for the validation scope and remaining checks.
 
