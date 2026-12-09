@@ -41,3 +41,24 @@ def test_categorical_change_proxy_ignores_missing_pairs():
     ).set_index("case_id")
     assert result.loc["A", "label_changes"] == 1
     assert result.loc["B", "label_changes"] == 0
+
+
+def test_lifecycle_transitions_are_separate_from_activity_sequences():
+    from orbit.analytics.process import lifecycle_transition_counts
+
+    frame = pd.DataFrame({
+        "case": ["A", "A", "A", "B", "B"],
+        "activity": ["Accepted", "Completed", "Queued", "Accepted", "Queued"],
+        "status": ["Awaiting Assignment", "In Progress", "Resolved", "Awaiting Assignment", "Resolved"],
+        "timestamp": [
+            "2024-01-01T00:00:00Z",
+            "2024-01-01T01:00:00Z",
+            "2024-01-01T02:00:00Z",
+            "2024-01-02T00:00:00Z",
+            "2024-01-02T01:00:00Z",
+        ],
+    })
+    result = lifecycle_transition_counts(frame, "case", "status", "timestamp")
+    assert result.iloc[0]["from_status"] == "Awaiting Assignment"
+    assert result.iloc[0]["to_status"] == "In Progress"
+    assert result.iloc[0]["count"] == 1
