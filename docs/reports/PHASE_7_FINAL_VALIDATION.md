@@ -44,7 +44,7 @@ No application secrets are required by the current code. No raw third-party even
 
 ## Release status and remaining checks
 
-The project has a **project-owner-supplied live Streamlit URL**: `https://adityaorbit.streamlit.app/`. Owner-provided screenshots confirm that the official `.xes.gz` upload works, the overview reports 7,554 cases and 65,533 events, the Event flow tab renders, and the Network analysis tab matches the Phase 6 results at minimum-edge thresholds 1 and 5. These checks are screenshot-based; they are not an independent automated browser test. The remaining tabs are listed in `docs/DEPLOYMENT.md`.
+The project has a **project-owner-supplied live Streamlit URL**: `https://adityaorbit.streamlit.app/`. Owner-provided screenshots confirm that the official `.xes.gz` upload works, the overview reports 7,554 cases and 65,533 events, the Event flow tab renders, and the Network analysis tab matches the Phase 6 results at minimum-edge thresholds 1 and 5. These checks are screenshot-based; they are not an independent automated browser test. Screenshots also verify Case performance (7.55-day median, 22.56-day p90, 771.35-day maximum first-to-last span), Categorical changes (9,454 `org:group` label changes across 3,820 cases), Bottleneck investigation (1,882 cases last recorded as `In Call`; Resolved → Closed median gap about 176.7 hours), Statistical validation (5,574 cases; median case-level gap 176.8 hours; 64.9% at least six days), and Predictive monitoring (7,553 eligible cases; chronological split 6,042 / 1,511; logistic ROC-AUC 0.8076 and average precision 0.7926 versus 0.5 and 0.4507 for the prior baseline). Predictive metrics describe one historical split; the target is observed trace span, not verified resolution time. Only Data quality remains to be checked. See `docs/DEPLOYMENT.md` for details.
 
 ## Interpretation boundaries
 
@@ -59,4 +59,4 @@ The Phase 1–6 reports remain the evidence base for dataset-specific findings. 
 
 ## Conclusion
 
-Phase 7 hardens the event-log ingestion boundary, adds explicit XES/XES.GZ regression tests, and documents deployment and screenshot-based hosted verification. The Event flow and Network analysis tabs have been checked by the project owner; the remaining dashboard tabs still require smoke testing.
+Phase 7 hardens the event-log ingestion boundary, adds explicit XES/XES.GZ regression tests, and documents deployment and screenshot-based hosted verification. The project owner has screenshot-verified seven of eight dashboard tabs. Only Data quality remains for the hosted smoke test.
