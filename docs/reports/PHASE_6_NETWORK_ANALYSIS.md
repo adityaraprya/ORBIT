@@ -29,7 +29,7 @@ Unchanged labels are counted separately and do not create self-loop edges. Diagn
 
 ## Network measures
 
-The implementation uses a directed NetworkX graph.
+The implementation uses a directed NetworkX graph containing only labels that participate in at least one edge retained by the selected distinct-case threshold.
 
 | Measure | Definition |
 |---|---|
