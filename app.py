@@ -2,12 +2,15 @@ from __future__ import annotations
 
 import streamlit as st
 import pandas as pd
+import networkx as nx
+import plotly.graph_objects as go
 
 from orbit.ingestion.loader import load_event_log
 from orbit.analytics.summary import build_summary, activity_counts, transition_counts
 from orbit.analytics.process import case_metrics, process_variants, categorical_change_counts, lifecycle_transition_counts, lifecycle_pair_details, grouped_lifecycle_gap_summary, last_recorded_status_profile
 from orbit.analytics.statistics import build_case_level_gap_dataset, kruskal_group_comparisons, fit_gap_risk_model
 from orbit.analytics.predictive import build_early_case_dataset, fit_early_risk_model
+from orbit.analytics.network import build_label_transition_network
 
 st.set_page_config(page_title="ORBIT | Operations Intelligence", page_icon="🛰️", layout="wide")
 
@@ -74,7 +77,7 @@ m2.metric("Events", f"{summary['events']:,}")
 m3.metric("Activities", f"{summary['activities']:,}")
 m4.metric("Cases with valid timestamps", f"{summary['cases_with_valid_timestamps']:,}")
 
-tab_flow, tab_cases, tab_handoffs, tab_bottleneck, tab_statistical, tab_predictive, tab_quality = st.tabs(["Event flow", "Case performance", "Categorical changes", "Bottleneck investigation", "Statistical validation", "Predictive monitoring", "Data quality"])
+tab_flow, tab_cases, tab_handoffs, tab_network, tab_bottleneck, tab_statistical, tab_predictive, tab_quality = st.tabs(["Event flow", "Case performance", "Categorical changes", "Network analysis", "Bottleneck investigation", "Statistical validation", "Predictive monitoring", "Data quality"])
 
 with tab_flow:
     left, right = st.columns(2)
@@ -134,6 +137,142 @@ with tab_handoffs:
             st.dataframe(changes.sort_values("label_changes", ascending=False).head(25), use_container_width=True, hide_index=True)
     else:
         st.info("No org:group or org:resource field was found in this upload.")
+
+
+with tab_network:
+    st.markdown("#### Directed label-transition network")
+    st.caption(
+        "An edge A → B means consecutive events in the same case carry different "
+        "recorded labels. This is a categorical routing proxy, not proof of a verified "
+        "team/person handoff or responsibility transfer."
+    )
+    network_candidates = [
+        column for column in ["org:group", "org:resource"] if column in frame.columns
+    ]
+    if not network_candidates:
+        st.info("This upload has no org:group or org:resource field for network analysis.")
+    else:
+        default_network_index = (
+            network_candidates.index("org:group")
+            if "org:group" in network_candidates else 0
+        )
+        network_col = st.selectbox(
+            "Network label field",
+            network_candidates,
+            index=default_network_index,
+            key="network_label_field",
+        )
+        st.caption(
+            "The group label is the preferred starting point. Resource labels are "
+            "not verified unique human identities and must not be used for employee ranking."
+        )
+        try:
+            preliminary_network = build_label_transition_network(
+                frame, case_col, network_col, time_col, min_edge_cases=1
+            )
+            edge_data = preliminary_network["edges"]
+            if edge_data.empty:
+                st.info("No unambiguous within-case label changes were found.")
+            else:
+                max_edge_cases = max(1, int(edge_data["case_count"].max()))
+                min_edge_cases = st.slider(
+                    "Minimum distinct cases per displayed edge",
+                    min_value=1,
+                    max_value=max_edge_cases,
+                    value=min(5, max_edge_cases),
+                    key="network_min_edge_cases",
+                )
+                network_result = build_label_transition_network(
+                    frame, case_col, network_col, time_col,
+                    min_edge_cases=min_edge_cases,
+                )
+                diagnostics = network_result["diagnostics"]
+                metric_cols = st.columns(4)
+                metric_cols[0].metric(
+                    "Observed label changes", f"{diagnostics['label_change_pairs']:,}"
+                )
+                metric_cols[1].metric(
+                    "Cases with changes", f"{diagnostics['cases_with_label_changes']:,}"
+                )
+                metric_cols[2].metric(
+                    "Ambiguous pairs excluded",
+                    f"{diagnostics['ambiguous_timestamp_pairs']:,}",
+                )
+                metric_cols[3].metric(
+                    "Network edges retained", f"{diagnostics['edges_retained']:,}"
+                )
+                st.caption(
+                    f"{diagnostics['missing_label_pairs']:,} adjacent pairs had a missing "
+                    f"label; {diagnostics['unchanged_label_pairs']:,} retained pairs had "
+                    "no label change. Pairs touching same-case timestamp ties are excluded."
+                )
+
+                display_edges = network_result["edges"]
+                display_edges = display_edges[
+                    display_edges["case_count"] >= min_edge_cases
+                ].head(30)
+                st.markdown("**Most frequent directed transitions**")
+                st.dataframe(display_edges, use_container_width=True, hide_index=True)
+
+                graph = nx.DiGraph()
+                for row in display_edges.itertuples(index=False):
+                    graph.add_edge(
+                        row.from_label, row.to_label, case_count=int(row.case_count)
+                    )
+                if graph.number_of_edges():
+                    positions = nx.spring_layout(
+                        graph, seed=42, weight="case_count"
+                    )
+                    edge_x, edge_y = [], []
+                    for source, target in graph.edges():
+                        x0, y0 = positions[source]
+                        x1, y1 = positions[target]
+                        edge_x.extend([x0, x1, None])
+                        edge_y.extend([y0, y1, None])
+                    figure = go.Figure()
+                    figure.add_trace(go.Scatter(
+                        x=edge_x, y=edge_y, mode="lines",
+                        line=dict(width=1.2), hoverinfo="none",
+                        showlegend=False,
+                    ))
+                    node_table = network_result["nodes"].set_index("label")
+                    node_labels = list(graph.nodes())
+                    node_x = [positions[node][0] for node in node_labels]
+                    node_y = [positions[node][1] for node in node_labels]
+                    hover = []
+                    for node in node_labels:
+                        if node in node_table.index:
+                            stats = node_table.loc[node]
+                            hover.append(
+                                f"{node}<br>Weighted in: {int(stats['weighted_in_degree'])}"
+                                f"<br>Weighted out: {int(stats['weighted_out_degree'])}"
+                                f"<br>PageRank: {stats['pagerank']:.4f}"
+                            )
+                        else:
+                            hover.append(str(node))
+                    figure.add_trace(go.Scatter(
+                        x=node_x, y=node_y, mode="markers+text",
+                        text=node_labels, textposition="top center",
+                        hovertext=hover, hoverinfo="text",
+                        marker=dict(size=14), showlegend=False,
+                    ))
+                    figure.update_layout(
+                        height=620, margin=dict(l=20, r=20, t=20, b=20),
+                        xaxis=dict(visible=False), yaxis=dict(visible=False),
+                    )
+                    st.plotly_chart(figure, use_container_width=True)
+                st.markdown("**Network node metrics**")
+                st.dataframe(
+                    network_result["nodes"].head(30),
+                    use_container_width=True,
+                    hide_index=True,
+                )
+                st.caption(
+                    "PageRank and betweenness describe the filtered label network only. "
+                    "They are not measures of employee performance, workload, or service quality."
+                )
+        except Exception as network_error:
+            st.error(f"Network analysis could not be prepared: {network_error}")
 
 
 with tab_bottleneck:
