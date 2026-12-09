@@ -40,6 +40,8 @@ Download the official archive from the challenge page. Place the original, unmod
 - Case-level statistical validation using one median gap per incident
 - Kruskal–Wallis group comparisons with effect-size estimates
 - Exploratory adjusted logistic regression with HC3 robust standard errors
+- Leakage-aware early-risk modelling using first-event attributes and a chronological holdout
+- Logistic regression compared with a prior-probability baseline; ROC AUC, average precision, balanced accuracy, precision, recall, F1 and Brier score
 - Last-recorded-status profiling with activity/status kept distinct
 - Case-level first-to-last event spans (elapsed time, not active handling time)
 - Ordered process-variant frequency analysis
@@ -95,7 +97,7 @@ orbit/
 
 ## Current status
 
-**Phase 4 statistical validation implemented.** The supplied BPI 2013 incident log was validated (7,554 cases; 65,533 events), and the report is published at [docs/reports/PHASE_1_DATA_VALIDATION.md](docs/reports/PHASE_1_DATA_VALIDATION.md). Lifecycle/status transition analysis is documented in [docs/reports/PHASE_2_LIFECYCLE_ANALYSIS.md](docs/reports/PHASE_2_LIFECYCLE_ANALYSIS.md). The product/impact stratification and trace-ending investigation are documented in [docs/reports/PHASE_3_BOTTLENECK_INVESTIGATION.md](docs/reports/PHASE_3_BOTTLENECK_INVESTIGATION.md). Reusable code now calculates case elapsed spans, ordered process variants, categorical label-change proxies, status-pair gaps and last-recorded-status profiles. Phase 4 reduces repeated Resolved → Closed pairs to one median-gap observation per case, compares product and impact groups, and fits an exploratory adjusted logistic model. Findings and limitations are documented in [docs/reports/PHASE_4_STATISTICAL_VALIDATION.md](docs/reports/PHASE_4_STATISTICAL_VALIDATION.md). These analyses do not establish active work time, verified team handoffs, causality, current operational performance, or ROI. Automated tests are included; the latest GitHub Actions result must be checked before claiming a clean build.
+**Phase 5 predictive monitoring design implemented.** The predictive workflow uses first-event features only, excludes post-event and final-state fields, and evaluates a logistic baseline on a chronological holdout against a prior-probability baseline. Its target is observed first-to-last trace span, not verified resolution time; no model performance claim is made until run against the official log and the trace-completeness assumptions are validated. See [Phase 5 Predictive Monitoring](docs/reports/PHASE_5_PREDICTIVE_MONITORING.md). **Phase 4 statistical validation implemented.** The supplied BPI 2013 incident log was validated (7,554 cases; 65,533 events), and the report is published at [docs/reports/PHASE_1_DATA_VALIDATION.md](docs/reports/PHASE_1_DATA_VALIDATION.md). Lifecycle/status transition analysis is documented in [docs/reports/PHASE_2_LIFECYCLE_ANALYSIS.md](docs/reports/PHASE_2_LIFECYCLE_ANALYSIS.md). The product/impact stratification and trace-ending investigation are documented in [docs/reports/PHASE_3_BOTTLENECK_INVESTIGATION.md](docs/reports/PHASE_3_BOTTLENECK_INVESTIGATION.md). Reusable code now calculates case elapsed spans, ordered process variants, categorical label-change proxies, status-pair gaps and last-recorded-status profiles. Phase 4 reduces repeated Resolved → Closed pairs to one median-gap observation per case, compares product and impact groups, and fits an exploratory adjusted logistic model. Findings and limitations are documented in [docs/reports/PHASE_4_STATISTICAL_VALIDATION.md](docs/reports/PHASE_4_STATISTICAL_VALIDATION.md). These analyses do not establish active work time, verified team handoffs, causality, current operational performance, or ROI. Automated tests are included; the latest GitHub Actions result must be checked before claiming a clean build.
 
 ## Planned phases
 
@@ -103,7 +105,7 @@ orbit/
 2. Data engineering and event-log preparation
 3. Exploratory and process analysis
 4. Statistical investigation
-5. Predictive monitoring (if justified by the data)
+5. Leakage-aware predictive monitoring design and chronological evaluation
 6. Network and handoff analysis
 7. Dashboard, testing and research report
 
