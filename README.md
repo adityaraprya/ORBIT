@@ -1,0 +1,97 @@
+# ORBIT
+### Operational Resilience, Bottleneck Intelligence & Transformation Analytics
+
+ORBIT is a research-led analytics platform for understanding incident-management operations through real-world process event data. The initial case study uses the **BPI Challenge 2013 — Incident Management** event log, originating from Volvo IT Belgium's VINST system.
+
+> **Evidence-first principle:** ORBIT reports only findings supported by the supplied event log. It does not fabricate records, infer employee identities, or claim financial ROI without cost and intervention evidence.
+
+## Research objective
+
+Identify workflow patterns associated with incident delays, repeated handoffs, escalation, and process variation, then translate validated findings into operational improvement hypotheses.
+
+## Initial research questions
+
+1. Where does elapsed case time accumulate?
+2. Which activities and transitions are associated with long-running cases?
+3. How frequently do cases move between teams or resources?
+4. Which process variants differ from common paths?
+5. Can early event patterns help flag cases at risk of long resolution times?
+
+The exact metrics and modelling targets will be finalized after validating the event-log schema and semantics.
+
+## Data source
+
+- **BPI Challenge 2013 — Incidents**
+- Organization: Volvo IT Belgium (VINST incident management)
+- Dataset DOI: [10.4121/uuid:500573e6-accc-4b0c-9576-aa5468b10cee](https://doi.org/10.4121/uuid:500573e6-accc-4b0c-9576-aa5468b10cee)
+- Challenge page: https://ais.win.tue.nl/bpi/2013/challenge.html
+
+Download the official archive from the challenge page. Place the original, unmodified files under `data/raw/`. Do not commit restricted or unnecessarily large source files to GitHub; follow the dataset's license and terms.
+
+## Architecture
+
+- **Ingestion & validation:** CSV/XES loading, schema inspection, timestamp and case checks.
+- **Process analytics:** case durations, activity frequencies, transitions, handoffs and variants.
+- **Statistics:** descriptive analysis and appropriately scoped comparisons.
+- **Predictive analytics:** optional, only after defining a leakage-safe target and validating sample suitability.
+- **Dashboard:** Streamlit interface for exploring uploaded event logs.
+
+## Quick start
+
+Python 3.11 or newer is recommended.
+
+```bash
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Upload a CSV or XES event log in the dashboard, or use the CLI audit:
+
+```bash
+python -m orbit.ingestion.audit --input path/to/event_log.csv
+```
+
+For CSV input, the audit currently expects configurable case, activity, and timestamp columns. The dashboard allows selecting them interactively.
+
+## Repository layout
+
+```text
+orbit/
+├── app.py
+├── orbit/
+│   ├── ingestion/
+│   └── analytics/
+├── docs/
+├── tests/
+├── .streamlit/
+└── .github/workflows/
+```
+
+## Current status
+
+**Foundation / Phase 1 in progress.** This repository contains the initial application scaffold and reusable event-log validation utilities. No dataset-specific analytical results are published yet. Case counts, event counts, date coverage, and findings will be computed from the actual downloaded source files and recorded with provenance.
+
+## Planned phases
+
+1. Data acquisition, provenance and validation
+2. Data engineering and event-log preparation
+3. Exploratory and process analysis
+4. Statistical investigation
+5. Predictive monitoring (if justified by the data)
+6. Network and handoff analysis
+7. Dashboard, testing and research report
+
+## Responsible interpretation
+
+- Elapsed case time is not the same as active handling time.
+- A resource label is not proof of a unique human identity or workload.
+- Correlation and process association do not establish causation.
+- ROI and hours saved require independently supported cost, staffing, and intervention assumptions.
+- Sample limitations and data-quality exclusions must be reported.
+
+## License
+
+The ORBIT source code is licensed under the MIT License (see [LICENSE](LICENSE)). This does not change the license or terms applying to the third-party dataset.
