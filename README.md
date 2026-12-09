@@ -178,3 +178,6 @@ The source log is not committed to this repository. The dashboard requires the o
 ## License
 
 The ORBIT source code is licensed under the MIT License (see [LICENSE](LICENSE)). This does not change the license or terms applying to the third-party dataset.
+
+
+The owner-provided live screenshots also verify the Network analysis tab at minimum 5 distinct cases per edge: 332 retained edges, D4 PageRank 0.0616 and betweenness 0.0638, and G97 PageRank 0.0493. These match the Phase 6 validated results. The threshold-1 view also matches the validated 2,463-edge result and G97 PageRank 0.0702. Screenshot-based verification is complete for Event flow and Network analysis; other tabs remain to be checked.
