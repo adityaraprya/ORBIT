@@ -34,6 +34,9 @@ Download the official archive from the challenge page. Place the original, unmod
 - Interactive case, activity and timestamp column mapping
 - Case/event/activity counts
 - Activity frequency and directly-following transition summaries
+- Case-level first-to-last event spans (elapsed time, not active handling time)
+- Ordered process-variant frequency analysis
+- Categorical resource/group label-change proxies with interpretation guardrails
 - Missing-field, timestamp-parse and exact-duplicate checks
 - Downloadable validation summary
 
@@ -85,7 +88,7 @@ orbit/
 
 ## Current status
 
-**Foundation / Phase 1 in progress.** This repository contains the initial application scaffold and reusable event-log validation utilities. No dataset-specific analytical results are published yet. Case counts, event counts, date coverage, and findings will be computed from the actual downloaded source files and recorded with provenance.
+**Phase 2 process-analysis foundation implemented.** The supplied BPI 2013 incident log was validated (7,554 cases; 65,533 events), and the report is published at [docs/reports/PHASE_1_DATA_VALIDATION.md](docs/reports/PHASE_1_DATA_VALIDATION.md). Reusable code now calculates case elapsed spans, ordered process variants, and cautious categorical label-change proxies. These are descriptive analyses, not evidence of active work time, verified team handoffs, causality, or ROI. Automated tests have been added; their GitHub Actions result still needs verification.
 
 ## Planned phases
 
